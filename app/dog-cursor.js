@@ -524,17 +524,34 @@ void main(){
 
     const cv = document.createElement('canvas'), g = cv.getContext('2d');
     cv.setAttribute('aria-hidden', 'true');
-    cv.style.cssText = `position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:${opt.zIndex}`;
+    cv.style.cssText = `position:fixed;left:0;top:0;pointer-events:none;will-change:transform;z-index:${opt.zIndex}`;
     document.body.appendChild(cv);
     const css = document.createElement('style');
     css.textContent = '@media (any-pointer:fine){html.dog-cursor-on,html.dog-cursor-on *{cursor:none!important}}';
     document.head.appendChild(css);
 
-    let W = 0, H = 0, dpr = 1, quality = min(root.devicePixelRatio || 1, 2);
+    let W = 0, H = 0, dpr = 1, cw = 0, ch = 0, quality = min(root.devicePixelRatio || 1, 2);
     const resize = () => {
       W = innerWidth; H = innerHeight; dpr = min(root.devicePixelRatio || 1, 2);
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cw = ch = 0; // fit() allocates it again
     };
+    /* Cover only what is drawn: repainting the whole screen every frame is slow on large, sharp displays. */
+    function fit(o) {
+      const S = opt.scale;
+      let x0 = o.x - 130 * S, x1 = o.x + 130 * S, y0 = o.y - 160 * S, y1 = o.y + 70 * S;
+      const add = (x, y, r) => { x0 = min(x0, x - r); x1 = max(x1, x + r); y0 = min(y0, y - r); y1 = max(y1, y + r); };
+      for (const list of [bits, holes, toys]) for (const b of list) add(b.x, b.y, 32);
+      if (mouse.seen && !opt.external) add(mouse.x, mouse.y, 6);
+      const w = Math.ceil((x1 - x0 + 1) / 256) * 256, h = Math.ceil((y1 - y0 + 1) / 256) * 256;
+      if (w > cw || h > ch || w < cw - 256 || h < ch - 256) { // sizes move in steps, so this is rare
+        cw = w; ch = h; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+        cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
+      }
+      x0 = Math.floor(x0); y0 = Math.floor(y0);
+      cv.style.transform = `translate(${x0}px,${y0}px)`;
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      g.setTransform(dpr, 0, 0, dpr, -x0 * dpr, -y0 * dpr);
+    }
     resize();
 
     const mouse = { x: W * 0.5, y: H * 0.45, seen: false, dx: 0, flips: [], dir: 0, run: 0, speed: 0, vx: 0, vy: 0, at: 0 };
@@ -597,14 +614,15 @@ void main(){
     function point(x, y, now) {
       x += opt.offset[0]; y += opt.offset[1];
       if (!mouse.seen) { mouse.seen = true; if (opt.hideCursor && !opt.external) document.documentElement.classList.add('dog-cursor-on'); }
+      wake();
       const dt = clamp((now - mouse.at) / 1000, 0.004, 0.1);
       mouse.vx = mix(mouse.vx, (x - mouse.x) / dt, 0.4); mouse.vy = mix(mouse.vy, (y - mouse.y) / dt, 0.4);
       watchShake(x - mouse.x, now);
       if (hypot(x - mouse.x, y - mouse.y) > 0.5) { still_t = 0; if (hypot(x - mouse.x, y - mouse.y) > 6) want = null; }
       mouse.x = x; mouse.y = y; mouse.at = now;
     }
-    const click = button => { if (move !== 'dizzy') go(button === 2 ? 'bark' : button === 1 ? 'jump' : 'nudge'); };
-    const wheel = () => { digUntil = clock + 0.35; if (move !== 'dig' && !busy() && !loading) go('dig'); };
+    const click = button => { wake(); if (move !== 'dizzy') go(button === 2 ? 'bark' : button === 1 ? 'jump' : 'nudge'); };
+    const wheel = () => { wake(); digUntil = clock + 0.35; if (move !== 'dig' && !busy() && !loading) go('dig'); };
     const release = () => {
       if (!carry) return;
       const quick = performance.now() - mouse.at < 90;
@@ -820,7 +838,7 @@ void main(){
 
     function render(p) {
       const S = opt.scale, o = origin(), sk = skeleton(p, yaw);
-      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      fit(o);
       for (const h of holes) { g.globalAlpha = 1 - smooth(4, 6, h.t); g.fillStyle = '#7d5229'; g.beginPath(); g.ellipse(h.x, h.y, h.r * 1.25, h.r * 0.62, 0, 0, TAU); g.fill(); g.fillStyle = '#4f3115'; g.beginPath(); g.ellipse(h.x, h.y + 1, h.r * 0.85, h.r * 0.38, 0, 0, TAU); g.fill(); } g.globalAlpha = 1;
       for (const t of toys) if (t !== carry && t.y <= o.y) drawToy(t, sk, o);
       const away = cos(yaw + p.hdYaw) < -0.15;
@@ -840,11 +858,14 @@ void main(){
       if (da > 0.02 && mouse.seen && !opt.external) { g.globalAlpha = da; g.beginPath(); g.arc(mouse.x, mouse.y, 4.5, 0, TAU); g.fillStyle = '#fff'; g.fill(); g.beginPath(); g.arc(mouse.x, mouse.y, 2.6, 0, TAU); g.fillStyle = '#23402a'; g.fill(); g.globalAlpha = 1; }
     }
 
-    let raf = 0, last = 0, slow = 0, skip = 0;
+    let raf = 0, nap = 0, last = 0, slow = 0, skip = 0;
+    const next = () => { nap = 0; raf = requestAnimationFrame(frame); };
+    const wake = () => { if (nap) { clearTimeout(nap); next(); } };
     function frame(now) {
-      raf = requestAnimationFrame(frame);
-      const dt = min(0.05, (now - last) / 1000); 
-      if (now - last < (move === 'sleep' ? 45 : move === 'sit' ? 28 : 0)) return; // draw less often at rest to save power
+      const rest = still_t < 0.1 ? 0 : move === 'sleep' ? 90 : move === 'sit' ? 25 : 0; // draw less often at rest to save power
+      raf = 0; if (rest) nap = setTimeout(next, rest); else next();
+      if (now - last < 12) return; // at most about 60 frames a second, also on 120 Hz displays
+      const dt = min(0.1, (now - last) / 1000);
       last = now; if (dt <= 0) return;
       if (move !== 'sleep' && move !== 'sit' && ++skip > 30) { slow = mix(slow, dt, 0.05); if (slow > 0.024 && quality > 0.8) { quality = max(0.75, quality * 0.8); slow = 0.016; skip = 0; } }
       tick(dt);
@@ -858,7 +879,7 @@ void main(){
       point(x, y) { point(x, y, performance.now()); }, click, wheel,
       moveTo(x, y) { mouse.x = nose.x = x + opt.offset[0]; mouse.y = nose.y = y + opt.offset[1]; still_t = 0; }, bounds(top, bottom) { opt.top = top; opt.bottom = bottom; },
       get state() { return moving && move === 'idle' ? 'walk' : move; },
-      pause() { cancelAnimationFrame(raf); raf = 0; }, resume() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }, tick,
+      pause() { cancelAnimationFrame(raf); clearTimeout(nap); raf = nap = 0; }, resume() { api.pause(); last = performance.now(); next(); }, tick,
       stop() { api.pause(); off.forEach(f => f()); cv.remove(); css.remove(); sound.close(); document.documentElement.classList.remove('dog-cursor-on'); },
     };
     api.resume();

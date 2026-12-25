@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+<title>Dog Cursor</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf6;--ink:#1f2a22;--soft:#69736b;--line:#e4e3da;--tile:#efeee5;--on:#2f7d46;--ring:#2f7d46;--knob:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#252826;--ink:#eef1ec;--soft:#a3ada5;--line:#3a3f3b;--tile:#323733;--on:#4aa765;--ring:#6cc585}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);overflow:hidden;user-select:none;cursor:default}
+body{font:13px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{padding:14px 14px 10px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+h1{font-size:15px;font-weight:650;margin:0}
+.pets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;border:0;padding:0;margin:0 0 10px}
+.pets button{display:grid;justify-items:center;gap:2px;padding:6px 4px 8px;border:2px solid transparent;border-radius:12px;background:var(--tile);font-size:12px}
+.pets button[aria-checked=true]{border-color:var(--ring)}
+.pets canvas{width:64px;height:64px;pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0}
+button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:34px}
+.switch{flex:none;width:36px;height:22px;border-radius:11px;background:var(--soft);padding:2px;transition:background .15s}
+.switch i{display:block;width:18px;height:18px;border-radius:9px;background:var(--knob);transition:transform .15s}
+.switch[aria-checked=true]{background:var(--on)}
+.switch[aria-checked=true] i{transform:translateX(14px)}
+.seg{display:flex;background:var(--tile);border-radius:8px;padding:2px}
+.seg button{padding:3px 10px;border-radius:6px;font-size:12px}
+.seg button[aria-checked=true]{background:var(--on);color:#fff}
+footer{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+footer span{color:var(--soft);font-size:12px;margin-right:auto}
+footer button{padding:4px 0;font-weight:550}
+#remove{color:var(--soft);font-weight:400}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><h1 id="name"></h1><button class="switch" id="shown" role="switch"><i></i></button></header>
+<div class="pets" id="coat" role="radiogroup"></div>
+<div id="rows"></div>
+<footer><span id="version"></span><button id="remove"></button><button id="quit"></button></footer>
+</main>
+<script src="dog-cursor.js"></script><script src="panel.js"></script>
+</body>
+</html>

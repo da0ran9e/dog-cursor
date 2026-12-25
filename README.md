@@ -4,29 +4,33 @@
 
 A little dog that follows your mouse pointer around the screen. **[Try it in your browser](https://da0ran9e.github.io/dog-cursor/)** · [Tiếng Việt](README.vi.md)
 
-> Version 0.1.0 is experimental. The desktop app has been tried on one Windows 11 machine with a single display. It has not been run on macOS or Linux yet.
+> Dog Cursor is experimental. It has been tried on one Windows 11 machine with a single display and on Apple silicon Macs. It has not been run on Linux yet.
 
 ## Download
 
-**Windows 10 or 11 (64-bit):** get the `.exe` from the [latest release](https://github.com/da0ran9e/dog-cursor/releases/latest) and double-click it. It installs for your account only.
+**Windows 10 or 11 (64-bit):** get the `.exe` from [version 0.1.0](https://github.com/da0ran9e/dog-cursor/releases/tag/v0.1.0) and double-click it. It installs for your account only.
 
 The installer is not code-signed yet, so Windows may show a blue "Windows protected your PC" screen. Choose **More info**, then **Run anyway**. The release page lists the file's SHA-256 so you can check your download.
 
 To change settings or quit, click **^** at the right end of the taskbar, then the dog icon. To remove the app, use Windows Settings > Apps.
 
-**macOS and Linux:** no download yet. You can run it from source.
+**macOS (Apple silicon, M1 or newer):** get the `.dmg` from [version 0.2.0](https://github.com/da0ran9e/dog-cursor/releases/tag/v0.2.0), open it and drag Dog Cursor to Applications. The app is not notarized by Apple, so macOS blocks it the first time. Go to System Settings > Privacy & Security and choose **Open Anyway**.
+
+Click the dog in the menu bar to change settings or quit. If you cannot see it, open Dog Cursor again and its panel appears. To remove the app, choose **Remove…** in the panel.
+
+**Intel Macs and Linux:** no download yet. You can run it from source.
 
 ## What it does
 
 Move the mouse and the dog walks, trots or gallops after it. Wiggle the mouse and it shakes its fur. Shake hard and it falls over, dizzy. Leave it alone and it sits, then falls asleep. With "React to clicks and scrolling" on, it nudges on a left click, barks on a right click, jumps on a middle click and digs when you scroll.
 
-Clicks pass straight through the dog, so it never gets in the way. Coat, size, sound, ball and language are in the tray icon (Windows) or menu bar icon (macOS).
+Clicks pass straight through the dog, so it never gets in the way. Click the dog in the menu bar (macOS) or tray (Windows) to turn it on or off, pick another dog, change its size, sound, ball and language, or quit. If you cannot see the icon, open the app again and the panel appears.
 
 ## Privacy
 
 - The app sends nothing over the network.
 - Pointer positions are used only to draw the dog and are not stored.
-- Click and scroll reactions use `uiohook-napi`, which hooks both mouse and keyboard at system level. The app subscribes to mouse events only. On macOS this is off by default and needs Accessibility permission. Turning it off in the menu stops the hook completely.
+- On Windows and Linux, click and scroll reactions use `uiohook-napi`, which hooks both mouse and keyboard at system level. The app subscribes to mouse events only. On macOS the app reads the system's mouse click and scroll counters instead, which needs no hook and no permission. Turning the reactions off in the menu stops both.
 
 ## Run from source
 
@@ -57,7 +61,9 @@ Coats: `golden`, `black`, `spotted`. Call `dog.stop()` to remove it.
 | File | Purpose |
 | --- | --- |
 | `app/dog-cursor.js` | The dog: skeleton, shader, moves, sound, pointer following |
-| `app/main.js` | Transparent window, pointer position, menu |
+| `app/clicks-mac.js` | Click and scroll counters on macOS |
+| `app/main.js` | Transparent window, pointer position, panel and menu |
+| `app/panel.html`, `app/panel.js` | The panel under the menu bar or tray icon |
 | `app/overlay.*`, `app/preload.js` | Connect the window to the dog |
 | `app/settings.js` | Saved settings |
 
