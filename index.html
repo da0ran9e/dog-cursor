@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dog Cursor</title>
+<meta name="claude:search" content="A playground where the mouse pointer is a small dog. It follows the mouse across a lawn, nudges, barks, carries a bone, pushes a ball, digs, shakes its fur and falls asleep. Three coats: golden, black and spotted. Also called a desktop pet.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A little dog that follows your mouse pointer. Play with it here, add it to your own page, or run it on your desktop.">
+<meta property="og:title" content="Dog Cursor">
+<meta property="og:description" content="A little dog that follows your mouse pointer.">
+<meta property="og:image" content="https://da0ran9e.github.io/dog-cursor/build/icon.png">
+<link rel="icon" type="image/png" href="app/tray@2x.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
+<style>
+:root{color-scheme:light;--grass:#7db457;--deep:#23402a;--cream:#fff6e2;--red:#dc3a2f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--grass);color:var(--deep);font:500 16px/1.3 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.set a{display:flex;align-items:center;color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+#yard{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+header{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:16px 28px;pointer-events:none}
+header>*{pointer-events:auto}
+h1{margin:0;margin-right:auto;font-weight:800;font-size:34px;line-height:1.05;pointer-events:none}
+.set{display:flex;gap:6px}
+.set button,.set a{height:44px;padding:0 16px;border-radius:22px;background:rgba(255,246,226,.42);font-weight:600}
+.set button:hover,.set a:hover{background:rgba(255,246,226,.7)}
+.set button[aria-pressed=true]{background:var(--cream)}
+#coats button{display:flex;align-items:center;gap:4px;padding:0 14px 0 4px}
+#coats canvas{width:40px;height:40px}
+#moves{position:fixed;z-index:1;left:0;right:0;bottom:0;background:var(--deep);color:var(--cream);display:flex;justify-content:center;gap:2px;padding:8px 16px 12px;overflow-x:auto;scrollbar-width:none}
+#moves button{flex:1 0 100px;max-width:124px;border-radius:16px;padding:4px 4px 8px;text-align:center;line-height:1.15}
+#moves button:hover{background:#31573a}
+#moves button.on{background:var(--grass);color:var(--deep)}
+#moves button:focus-visible{outline-color:var(--cream);outline-offset:-3px}
+#moves canvas{display:block;width:80px;height:80px;margin:0 auto}
+#moves b{display:block;font-weight:600;font-size:16px}
+#moves span{display:block;font-size:13.5px;opacity:.85}
+#nogl{position:fixed;inset:40% 24px auto;text-align:center;font-size:18px}
+@media(max-width:700px){header{padding:12px 14px}h1{font-size:26px;width:100%}.set button,.set a{padding:0 12px}#moves{justify-content:flex-start}#moves button{flex-basis:92px}#moves canvas{width:64px;height:64px}}
+</style>
+</head>
+<body>
+<canvas id="yard" aria-hidden="true"></canvas>
+<header>
+<h1>Dog Cursor</h1>
+<div class="set" id="coats" role="group" aria-label="Coat"></div>
+<div class="set"><button id="bones" aria-pressed="false">Show bones</button><button id="sound" aria-pressed="true">Sound</button><a href="https://github.com/da0ran9e/dog-cursor">GitHub</a></div>
+</header>
+<main id="moves" aria-label="What the dog can do"></main>
+<p id="nogl" hidden>WebGL is off in this browser, so the dog cannot be drawn.</p>
+<script src="app/dog-cursor.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+// The lawn: patches and tufts of grass, drawn once.
+const yard = $('yard'), moves = $('moves'), bar = () => moves.offsetHeight;
+function drawYard() {
+  const d = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight, c = yard.getContext('2d');
+  yard.width = w * d; yard.height = h * d; c.scale(d, d);
+  let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  c.fillStyle = '#7db457'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? '#83ba5c' : '#79b053'; c.beginPath(); c.ellipse(r() * w, r() * h, 120 + r() * 200, 50 + r() * 80, 0, 0, 7); c.fill(); }
+  c.lineCap = 'round';
+  for (let i = 0; i < w * h / 9000; i++) {
+    const x = r() * w, y = 70 + r() * h, k = .7 + r() * .6;
+    c.strokeStyle = r() > .5 ? '#5f9540' : '#98cb70'; c.lineWidth = 2.4 * k;
+    for (const a of [-5, 0, 5]) { c.beginPath(); c.moveTo(x + a * .5 * k, y); c.quadraticCurveTo(x + a * .6 * k, y - 6 * k, x + a * 1.3 * k, y - (a ? 9 : 12) * k); c.stroke(); }
+    if (r() > .88) { c.fillStyle = '#fff'; for (let j = 0; j < 5; j++) { const a = j * 1.257; c.beginPath(); c.arc(x + 14 + Math.cos(a) * 3.4, y - 4 + Math.sin(a) * 3, 2.3, 0, 7); c.fill(); } c.fillStyle = '#ffc928'; c.beginPath(); c.arc(x + 14, y - 4, 2.1, 0, 7); c.fill(); }
+  }
+}
+drawYard(); addEventListener('resize', () => { drawYard(); dog && dog.bounds(70, bar()); });
+
+const LIST = [ // name, mouse gesture, move, thumbnail pose
+  ['Nudge', 'left click', 'nudge', { t: .13 }],
+  ['Bark', 'right click', 'bark', { t: .09 }],
+  ['Jump', 'middle click', 'jump', { t: .33, dy: .12 }],
+  ['Dig', 'scroll', 'dig', { t: .1, yaw: 1 }],
+  ['Shake off', 'wiggle', 'shake', { t: .5 }],
+  ['Dizzy', 'shake hard', 'dizzy', { t: 1.2, dy: -.14 }],
+  ['Chase tail', 'while loading', 'chase', { t: .1 }],
+  ['Sit', 'rest 3 seconds', 'sit', { t: .5 }],
+  ['Sleep', 'rest 9 seconds', 'sleep', { t: 1, dy: -.12 }],
+];
+let coat = 'golden';
+try { coat = localStorage.getItem('dog-coat') || coat; } catch {}
+if (!DogCursor.coats[coat]) coat = 'golden';
+
+$('coats').innerHTML = Object.keys(DogCursor.coats).map(k => `<button data-k="${k}"><canvas width="80" height="80"></canvas>${DogCursor.coats[k].name}</button>`).join('');
+moves.innerHTML = LIST.map(([n, how, m]) => `<button data-m="${m}"><canvas width="160" height="160"></canvas><b>${n}</b><span>${how}</span></button>`).join('');
+const dog = DogCursor.start({ coat, toys: true, bottom: bar(), top: 70 });
+$('nogl').hidden = !!dog;
+
+function dress() {
+  LIST.forEach(([, , move, o], i) => DogCursor.portrait(moves.children[i].firstChild, { zoom: .86, move, coat, ...o }));
+  for (const b of $('coats').children) b.setAttribute('aria-pressed', b.dataset.k === coat);
+}
+for (const b of $('coats').children) DogCursor.portrait(b.firstChild, { coat: b.dataset.k, zoom: .95, yaw: .5, t: .3 });
+dress();
+$('coats').onclick = e => { const b = e.target.closest('button'); if (!b) return; coat = b.dataset.k; dog && dog.setCoat(coat); dress(); try { localStorage.setItem('dog-coat', coat); } catch {} };
+moves.onclick = e => { const b = e.target.closest('button'); b && dog && dog.trigger(b.dataset.m); };
+if (dog) {
+  dog.on('state', s => { for (const b of moves.children) b.classList.toggle('on', b.dataset.m === s); });
+  for (const [id, f] of [['bones', 'setBones'], ['sound', 'setSound']]) $(id).onclick = e => { const v = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', v); dog[f](v); };
+  document.fonts && document.fonts.ready.then(() => dog.bounds(70, bar()));
+}
+window.dog = dog;
+}
+</script>
+</body>
+</html>

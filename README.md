@@ -1,0 +1,56 @@
+# Dog Cursor
+
+![Dog Cursor](preview.webp)
+
+A little dog that follows your mouse pointer around the screen. **[Try it in your browser](https://da0ran9e.github.io/dog-cursor/)** · [Tiếng Việt](README.vi.md)
+
+> Version 0.1.0 is experimental. The desktop app has been tried on one Windows 11 machine with a single display. It has not been run on macOS or Linux yet.
+
+## What it does
+
+Move the mouse and the dog walks, trots or gallops after it. Wiggle the mouse and it shakes its fur. Shake hard and it falls over, dizzy. Leave it alone and it sits, then falls asleep. With "React to clicks and scrolling" on, it nudges on a left click, barks on a right click, jumps on a middle click and digs when you scroll.
+
+Clicks pass straight through the dog, so it never gets in the way. Coat, size, sound, ball and language are in the tray icon (Windows) or menu bar icon (macOS).
+
+## Privacy
+
+- The app sends nothing over the network.
+- Pointer positions are used only to draw the dog and are not stored.
+- Click and scroll reactions use `uiohook-napi`, which hooks both mouse and keyboard at system level. The app subscribes to mouse events only. On macOS this is off by default and needs Accessibility permission. Turning it off in the menu stops the hook completely.
+
+## Run from source
+
+You need [Node.js](https://nodejs.org) 22 or newer.
+
+```
+npm install
+npm start
+```
+
+`npm test` runs the tests and `npm run dist` packages the app for the system you are on. `.github/workflows/build.yml` packages all three systems on GitHub Actions.
+
+Builds are not code-signed, so Windows SmartScreen and macOS Gatekeeper will warn on first launch.
+
+## Use it on a web page
+
+You only need `app/dog-cursor.js`. See `index.html` for a playground.
+
+```html
+<script src="dog-cursor.js"></script>
+<script>const dog = DogCursor.start({ coat: 'golden' });</script>
+```
+
+Coats: `golden`, `black`, `spotted`. Call `dog.stop()` to remove it.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `app/dog-cursor.js` | The dog: skeleton, shader, moves, sound, pointer following |
+| `app/main.js` | Transparent window, pointer position, menu |
+| `app/overlay.*`, `app/preload.js` | Connect the window to the dog |
+| `app/settings.js` | Saved settings |
+
+## Inspiration
+
+The idea comes from [Cat cursor](https://cat-cursor-xi.vercel.app/) by [@bitan_builds](https://x.com/bitan_builds). The code, artwork and sounds here were written from scratch. This project is not affiliated with Cat cursor.

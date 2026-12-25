@@ -1,0 +1,31 @@
+{
+  "name": "dog-cursor",
+  "productName": "Dog Cursor",
+  "version": "0.1.0",
+  "description": "A little dog that follows your mouse pointer around the screen",
+  "license": "MIT",
+  "author": "da0ran9e",
+  "private": true,
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "dist": "electron-builder --publish never"
+  },
+  "dependencies": {
+    "uiohook-napi": "1.5.5"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "npmRebuild": false,
+    "appId": "io.github.da0ran9e.dogcursor",
+    "files": ["app/**/*", "LICENSE"],
+    "artifactName": "DogCursor-${version}-${os}-${arch}.${ext}",
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "zip", "arch": ["x64"] }] },
+    "mac": { "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }], "identity": "-", "category": "public.app-category.entertainment", "extendInfo": { "LSUIElement": true } },
+    "linux": { "target": ["AppImage"], "category": "Amusement" }
+  }
+}
