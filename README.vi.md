@@ -6,6 +6,16 @@ Một chú cún chạy theo con trỏ chuột khắp màn hình. Mã nguồn m�
 
 > Bản 0.1.0 đang thử nghiệm. Ứng dụng đã chạy thử trên một máy Windows 11 có một màn hình, chưa chạy thử trên macOS và Linux.
 
+## Tải về
+
+**Windows 10 hoặc 11 (64-bit):** tải file `.exe` ở [bản phát hành mới nhất](https://github.com/da0ran9e/dog-cursor/releases/latest) rồi bấm đúp. Ứng dụng chỉ cài cho tài khoản của bạn.
+
+Bộ cài chưa có chữ ký số, nên Windows có thể hiện màn hình xanh "Windows protected your PC". Bấm **More info**, rồi **Run anyway**. Trang phát hành có mã SHA-256 để bạn đối chiếu file đã tải.
+
+Muốn đổi cài đặt hoặc thoát, bấm **^** ở góc phải thanh taskbar rồi bấm biểu tượng cún. Muốn gỡ thì vào Settings > Apps của Windows.
+
+**macOS và Linux:** chưa có file tải về, nhưng chạy được từ mã nguồn.
+
 ## Cún biết làm gì
 
 Di chuột thì cún đi, chạy hoặc phi theo. Lắc chuột vừa thì rũ lông, lắc thật mạnh thì chóng mặt ngã lăn. Để yên thì ngồi rồi ngủ. Khi bật "Phản ứng khi bấm và cuộn chuột", bấm trái thì cún hích mũi, bấm phải thì sủa, bấm con lăn thì nhảy, cuộn thì đào đất.
@@ -29,7 +39,7 @@ npm start
 
 `npm test` chạy bộ thử, `npm run dist` đóng gói cho hệ điều hành đang dùng. File `.github/workflows/build.yml` đóng gói cả ba hệ điều hành trên GitHub Actions.
 
-Bản đóng gói chưa có chữ ký số, nên Windows SmartScreen và macOS Gatekeeper sẽ cảnh báo ở lần mở đầu.
+Bản đóng gói chưa có chữ ký số, nên macOS Gatekeeper cũng sẽ cảnh báo ở lần mở đầu.
 
 ## Gắn vào trang web
 
