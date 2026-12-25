@@ -8,15 +8,15 @@ Một chú cún chạy theo con trỏ chuột khắp màn hình. Mã nguồn m�
 
 ## Tải về
 
-**Windows 10 hoặc 11 (64-bit):** tải file `.exe` ở [bản 0.1.0](https://github.com/da0ran9e/dog-cursor/releases/tag/v0.1.0) rồi bấm đúp. Ứng dụng chỉ cài cho tài khoản của bạn.
+**Windows 10 hoặc 11 (64-bit):** tải file `.exe` ở [bản 1.0.0](https://github.com/da0ran9e/dog-cursor/releases/tag/v1.0.0) rồi bấm đúp. Ứng dụng chỉ cài cho tài khoản của bạn.
 
-Bộ cài chưa có chữ ký số, nên Windows có thể hiện màn hình xanh "Windows protected your PC". Bấm **More info**, rồi **Run anyway**. Trang phát hành có mã SHA-256 để bạn đối chiếu file đã tải.
+Bộ cài chưa có chữ ký số (xem [chính sách ký](CODE_SIGNING.md)), nên Windows có thể hiện màn hình xanh "Windows protected your PC". Bấm **More info**, rồi **Run anyway**. Trang phát hành có mã SHA-256 để bạn đối chiếu file đã tải.
 
 Muốn đổi cài đặt hoặc thoát, bấm **^** ở góc phải thanh taskbar rồi bấm biểu tượng cún. Muốn gỡ thì vào Settings > Apps của Windows.
 
 **macOS (chip Apple, M1 trở lên):** tải `DogCursor-mac-apple-silicon.zip` ở [bản 0.2.0](https://github.com/da0ran9e/dog-cursor/releases/tag/v0.2.0), giải nén, mở file `.dmg` bên trong rồi kéo Dog Cursor vào Applications. Ứng dụng chưa được Apple xác nhận nên macOS sẽ chặn lần đầu. Vào Cài đặt hệ thống > Quyền riêng tư & Bảo mật, bấm **Vẫn mở**.
 
-Bấm biểu tượng cún trên thanh menu để đổi cài đặt hoặc thoát. Nếu không thấy biểu tượng, mở lại Dog Cursor thì bảng điều khiển hiện ra. Muốn gỡ, bấm **Gỡ khỏi máy…** trong bảng.
+Bấm biểu tượng chân cún trên thanh menu (hình cún ở bản 0.2.0) để đổi cài đặt hoặc thoát. Nếu không thấy biểu tượng, mở lại Dog Cursor thì bảng điều khiển hiện ra. Muốn gỡ, bấm **Gỡ khỏi máy…** trong bảng.
 
 **Mac chip Intel và Linux:** chưa có file tải về, nhưng chạy được từ mã nguồn.
 
@@ -24,13 +24,15 @@ Bấm biểu tượng cún trên thanh menu để đổi cài đặt hoặc tho�
 
 Di chuột thì cún đi, chạy hoặc phi theo. Lắc chuột vừa thì rũ lông, lắc thật mạnh thì chóng mặt ngã lăn. Để yên thì ngồi rồi ngủ. Khi bật "Phản ứng khi bấm và cuộn chuột", bấm trái thì cún hích mũi, bấm phải thì sủa, bấm con lăn thì nhảy, cuộn thì đào đất.
 
-Mọi cú bấm đi xuyên qua cún, nên không vướng việc đang làm. Bấm biểu tượng cún trên thanh menu (macOS) hoặc khay hệ thống (Windows) để bật tắt, chọn chú cún khác, chỉnh cỡ, tiếng, bóng, ngôn ngữ hoặc thoát. Nếu không thấy biểu tượng, hãy mở lại ứng dụng, bảng điều khiển sẽ hiện ra.
+Mọi cú bấm đi xuyên qua cún, nên không vướng việc đang làm. Bấm biểu tượng chân cún trên thanh menu (macOS) hoặc hình cún ở khay hệ thống (Windows) để bật tắt, chọn chú cún khác, chỉnh cỡ, tiếng, bóng, ngôn ngữ hoặc thoát. Nếu không thấy biểu tượng, hãy mở lại ứng dụng, bảng điều khiển sẽ hiện ra.
 
 ## Quyền riêng tư
 
-- Ứng dụng không gửi gì ra mạng.
+- Ứng dụng không gửi gì ra mạng và không thu thập thông tin cá nhân.
 - Vị trí chuột chỉ dùng để vẽ cún, không lưu lại.
-- Trên Windows và Linux, nghe bấm và cuộn cần thư viện `uiohook-napi`. Thư viện này móc vào cả chuột lẫn bàn phím của hệ điều hành, nhưng ứng dụng chỉ đăng ký sự kiện chuột. Trên macOS, ứng dụng chỉ đọc bộ đếm số lần bấm và cuộn chuột của hệ thống, không cần móc và không cần cấp quyền. Tắt trong menu thì cả hai dừng hẳn.
+- Để biết bạn bấm hay cuộn, trên Windows ứng dụng dùng raw input, chỉ đăng ký cho chuột. Trên macOS, ứng dụng đọc bộ đếm số lần bấm và cuộn chuột của hệ thống. Cả hai không thấy được bàn phím, không cần móc và không cần cấp quyền. Trên Linux, ứng dụng dùng thư viện `uiohook-napi`. Thư viện này móc vào cả chuột lẫn bàn phím, nhưng ứng dụng chỉ đăng ký sự kiện chuột. Tắt phản ứng thì tất cả dừng hẳn.
+- "Mời cún cục xương" mở một trang web bằng trình duyệt. Không tính năng nào phụ thuộc vào việc đó.
+- Bản đầy đủ: [trang quyền riêng tư](https://da0ran9e.github.io/dog-cursor/privacy.html#vi).
 
 ## Chạy từ mã nguồn
 

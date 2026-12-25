@@ -1,18 +1,20 @@
 'use strict';
-const { app, BrowserWindow, Menu, Tray, ipcMain, screen, nativeImage, powerMonitor, dialog, shell } = require('electron');
+const { app, BrowserWindow, Menu, Tray, ipcMain, screen, nativeImage, powerMonitor, systemPreferences, dialog, shell } = require('electron');
 const fs = require('node:fs'), path = require('node:path');
 const settings = require('./settings');
 
 const MAC = process.platform === 'darwin', WIN = process.platform === 'win32';
+const SUPPORT = 'https://da0ran9e.github.io/dog-cursor/support.html';
 const PANEL = MAC || WIN; // Linux trays report neither clicks nor their position, so Linux keeps a plain menu
+const STORE = !!process.windowsStore; // installed from the Microsoft Store
 const TEXT = {
   vi: { coat: 'Màu lông', golden: 'Vàng', black: 'Mực', spotted: 'Đốm', size: 'Cỡ', s: ['Nhỏ', 'Vừa', 'To'], sound: 'Tiếng', ball: 'Thả bóng',
-    clicks: 'Phản ứng khi bấm và cuộn chuột', login: 'Mở cùng máy tính', hide: 'Cho cún đi vắng', show: 'Gọi cún về', quit: 'Thoát', name: 'Cún con trỏ', bark: 'GÂU!',
-    lang: 'Ngôn ngữ',
+    clicks: 'Phản ứng khi bấm và cuộn chuột', login: 'Mở cùng máy tính', choose: 'Mở Cài đặt', hide: 'Cho cún đi vắng', show: 'Gọi cún về', quit: 'Thoát', name: 'Cún con trỏ', bark: 'GÂU!',
+    lang: 'Ngôn ngữ', treat: 'Mời cún cục xương',
     remove: 'Gỡ khỏi máy…', removeAsk: 'Thoát và chuyển Dog Cursor vào Thùng rác?', removeYes: 'Gỡ', cancel: 'Huỷ', removeFail: 'macOS không cho chuyển Dog Cursor vào Thùng rác. Ứng dụng sẽ thoát, sau đó bạn kéo nó từ Applications vào Thùng rác.' },
   en: { coat: 'Coat', golden: 'Golden', black: 'Black', spotted: 'Spotted', size: 'Size', s: ['Small', 'Medium', 'Large'], sound: 'Sound', ball: 'Ball',
-    clicks: 'React to clicks and scrolling', login: 'Open at login', hide: 'Hide the dog', show: 'Bring the dog back', quit: 'Quit', name: 'Dog Cursor', bark: 'WOOF!',
-    lang: 'Language',
+    clicks: 'React to clicks and scrolling', login: 'Open at login', choose: 'Open Settings', hide: 'Hide the dog', show: 'Bring the dog back', quit: 'Quit', name: 'Dog Cursor', bark: 'WOOF!',
+    lang: 'Language', treat: 'Give the dog a bone',
     remove: 'Remove…', removeAsk: 'Quit Dog Cursor and move it to the Trash?', removeYes: 'Remove', cancel: 'Cancel', removeFail: 'macOS did not allow moving Dog Cursor to the Trash. It will quit now. Then drag it from Applications to the Trash.' },
 };
 
@@ -65,16 +67,20 @@ function refresh() {
   listen(on && cfg.clicks);
 }
 
-/* Notice clicks and scrolling system-wide. macOS: read counters. Elsewhere: a hook, subscribed to mouse events only. */
+/* Notice clicks and scrolling system-wide. macOS: read counters. Windows: raw mouse input. Linux: a hook, subscribed to mouse events only. */
 function listen(on) {
-  if (!on) { if (hook && !hook.check) { hook.removeAllListeners(); hook.stop(); } hook = null; return; }
+  if (!on) { if (hook) hook.stop(); hook = null; return; }
   if (hook) return;
   try {
-    if (MAC) { hook = { check: require('./clicks-mac').watcher(send) }; return; }
-    const { uIOhook } = require('uiohook-napi');
-    uIOhook.on('mousedown', e => send('click', { 1: 0, 2: 2, 3: 1 }[e.button] ?? 0));
-    uIOhook.on('wheel', () => send('wheel'));
-    uIOhook.start(); hook = uIOhook;
+    if (MAC) hook = { check: require('./clicks-mac').watcher(send), stop() {} };
+    else if (WIN) hook = { stop: require('./clicks-win').start(win, send) };
+    else {
+      const { uIOhook } = require('uiohook-napi');
+      uIOhook.on('mousedown', e => send('click', { 1: 0, 2: 2, 3: 1 }[e.button] ?? 0));
+      uIOhook.on('wheel', () => send('wheel'));
+      uIOhook.start();
+      hook = { stop() { uIOhook.removeAllListeners(); uIOhook.stop(); } };
+    }
   } catch (e) { console.warn('Cannot listen for clicks:', e.message); }
 }
 
@@ -95,7 +101,7 @@ function menu() {
     { label: t.coat, submenu: radio('coat', coat, coat.map(k => t[k])) },
     { label: t.size, submenu: radio('size', size, t.s) },
     check('sound'), check('ball'), check('clicks'),
-    ...(app.isPackaged && (MAC || WIN) ? [{ label: t.login, type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
+    ...(STORE ? [{ label: `${t.login}…`, click: loginSettings }] : canLogin() ? [{ label: t.login, type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
       click: i => app.setLoginItemSettings({ openAtLogin: i.checked }) }] : []),
     { label: 'Language / Ngôn ngữ', submenu: radio('language', settings.CHOICES.language, ['English', 'Tiếng Việt']) },
     { type: 'separator' },
@@ -107,10 +113,20 @@ function menu() {
   if (panel) panel.webContents.send('state', state());
 }
 
+/* macOS adds new icons at the left end, where a full menu bar hides them behind the notch.
+   So ask for a place at the right end the first time. Moving the icon with Command-drag still works. */
+function menuBarIcon() {
+  const id = '6b1f2c7e-3d0a-4e58-9a44-d06c0a5e7d01', key = 'NSStatusItem Preferred Position ' + id;
+  if (!systemPreferences.getUserDefault(key, 'double')) systemPreferences.setUserDefault(key, 'double', 1);
+  return new Tray(nativeImage.createFromPath(path.join(__dirname, 'menubarTemplate.png')), id);
+}
+
 /* The panel under the menu bar icon (above the taskbar on Windows). */
-const canLogin = () => app.isPackaged && (MAC || WIN);
+const canLogin = () => app.isPackaged && (MAC || WIN) && !STORE;
+// The Store version declares a startup task, off by default, that Windows itself lists under Settings > Apps > Startup.
+const loginSettings = () => { closePanel(); shell.openExternal('ms-settings:startupapps'); };
 const state = () => ({ cfg, text: t, choices: settings.CHOICES, shown: !hidden, version: app.getVersion(),
-  login: canLogin() ? app.getLoginItemSettings().openAtLogin : null, removable: app.isPackaged && MAC });
+  login: STORE ? 'system' : canLogin() ? app.getLoginItemSettings().openAtLogin : null, removable: app.isPackaged && MAC });
 function openPanel() {
   if (!panel) {
     panel = new BrowserWindow({ width: 300, height: 440, show: false, frame: false, resizable: false, movable: false, minimizable: false, maximizable: false,
@@ -139,6 +155,8 @@ function onPanel(e, what, a, b) {
   if (what === 'height' && a > 0) placePanel(Math.round(a));
   else if (what === 'close') closePanel();
   else if (what === 'quit') app.quit();
+  else if (what === 'login' && STORE) loginSettings();
+  else if (what === 'treat') { closePanel(); shell.openExternal(`${SUPPORT}#${cfg.language}`); }
   else if (what === 'remove' && app.isPackaged && MAC) remove();
   else if (what === 'set' && a === 'shown') { if (hidden === !!b) toggleDog(); }
   else if (what === 'set' && a === 'login' && canLogin()) { app.setLoginItemSettings({ openAtLogin: !!b }); menu(); }
@@ -167,7 +185,7 @@ else app.whenReady().then(() => {
   const first = PANEL && !fs.existsSync(file);
   cfg = settings.load(file);
   t = TEXT[cfg.language];
-  tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'tray.png')));
+  tray = MAC ? menuBarIcon() : new Tray(nativeImage.createFromPath(path.join(__dirname, 'tray.png')));
   tray.setToolTip(t.name);
   if (PANEL) {
     tray.on('click', () => { if (Date.now() - panelHidden > 250) openPanel(); }); // the click that closes the panel must not open it again

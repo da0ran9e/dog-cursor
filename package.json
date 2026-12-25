@@ -1,7 +1,7 @@
 {
   "name": "dog-cursor",
   "productName": "Dog Cursor",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "A little dog that follows your mouse pointer around the screen",
   "license": "MIT",
   "author": "da0ran9e",
@@ -25,8 +25,10 @@
     "appId": "io.github.da0ran9e.dogcursor",
     "files": ["app/**/*", "LICENSE"],
     "artifactName": "DogCursor-${version}-${os}-${arch}.${ext}",
-    "win": { "files": ["!node_modules/koffi/**"], "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "zip", "arch": ["x64"] }] },
-    "mac": { "files": ["!node_modules/uiohook-napi/**", "!node_modules/koffi/{doc,src,vendor,lib}/**", "!node_modules/koffi/build/koffi/{freebsd,linux,musl,openbsd,win32}*/**"], "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }], "identity": "-", "hardenedRuntime": false, "category": "public.app-category.entertainment", "extendInfo": { "LSUIElement": true } },
-    "linux": { "files": ["!node_modules/koffi/**"], "target": ["AppImage"], "category": "Amusement" }
+    "nsis": { "include": "build/installer.nsh", "deleteAppDataOnUninstall": true, "differentialPackage": false },
+    "appx": { "identityName": "0ran9e.DogCursor", "applicationId": "DogCursor", "publisher": "CN=043BE6C6-AA92-4769-94CF-BBD4CCA64FE5", "publisherDisplayName": "0ran9e", "displayName": "Dog Cursor", "languages": ["en-US", "vi-VN"], "backgroundColor": "transparent", "minVersion": "10.0.17763.0", "maxVersionTested": "10.0.26100.0", "customExtensionsPath": "build/startup-task.xml", "artifactName": "DogCursor-${version}-Store.${ext}" },
+    "win": { "files": ["app/**/*", "LICENSE", "!node_modules/uiohook-napi/**", "!node_modules/koffi/{doc,src,vendor,lib}/**", "!node_modules/koffi/build/koffi/{darwin,freebsd,linux,musl,openbsd}*/**", "!node_modules/koffi/build/koffi/win32_{arm64,ia32}/**"], "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "zip", "arch": ["x64"] }] },
+    "mac": { "files": ["app/**/*", "LICENSE", "!node_modules/uiohook-napi/**", "!node_modules/koffi/{doc,src,vendor,lib}/**", "!node_modules/koffi/build/koffi/{freebsd,linux,musl,openbsd,win32}*/**"], "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }], "identity": "-", "hardenedRuntime": false, "category": "public.app-category.entertainment", "extendInfo": { "LSUIElement": true } },
+    "linux": { "files": ["app/**/*", "LICENSE", "!node_modules/koffi/**"], "target": ["AppImage"], "category": "Amusement" }
   }
 }
