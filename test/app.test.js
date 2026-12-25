@@ -29,9 +29,9 @@ test('window, pointer, display change, menu, language, clicks, lock screen', asy
   }
   class Tray extends EventEmitter { setToolTip() {} setContextMenu(m) { items = m; } popUpContextMenu() {} getBounds() { return { x: 900, y: 0, width: 24, height: 24 }; } }
   const power = new EventEmitter(), uIOhook = Object.assign(new EventEmitter(), { start() { this.on_ = true; }, stop() { this.on_ = false; } });
-  const fake = { app, BrowserWindow, screen, Tray, powerMonitor: power, Menu: { buildFromTemplate: x => (items = x) }, nativeImage: { createFromPath: x => x }, shell: {}, dialog: {}, ipcMain: ipc };
+  const fake = { app, BrowserWindow, screen, Tray, powerMonitor: power, Menu: { buildFromTemplate: x => (items = x) }, nativeImage: { createFromPath: x => x }, shell: {}, systemPreferences: { getUserDefault: () => 0, setUserDefault() {} }, dialog: {}, ipcMain: ipc };
   const load = Module._load;
-  Module._load = (n, ...r) => (n === 'electron' ? fake : n === 'uiohook-napi' ? { uIOhook } : n === 'koffi' ? { load: () => ({ func: () => (_s, type) => counts[type] || 0 }) } : load(n, ...r));
+  Module._load = (n, ...r) => (n === 'electron' ? fake : n === 'uiohook-napi' ? { uIOhook } : n === './clicks-win' ? { start: (_w, emit) => { uIOhook.on('mousedown', () => emit('click', 2)); uIOhook.start(); return () => { uIOhook.removeAllListeners(); uIOhook.stop(); }; } } : n === 'koffi' ? { load: () => ({ func: () => (_s, type) => counts[type] || 0 }) } : load(n, ...r));
   const wait = ms => new Promise(r => setTimeout(r, ms));
   try {
     require('../app/main.js'); await wait(5);
@@ -70,4 +70,12 @@ test('macOS click counters turn into dog events', () => {
   check(); assert.deepEqual(out, []); // earlier clicks do not count
   n[1]++; n[22] += 3; check(); n[3]++; n[25]++; check(); check();
   assert.deepEqual(out, [['click', 0], ['wheel'], ['click', 2], ['click', 1]]);
+});
+
+test('Windows raw mouse records turn into dog events', () => {
+  const { decode } = require('../app/clicks-win'), rec = (flags, type = 0) => { const b = Buffer.alloc(48); b.writeUInt32LE(type, 0); b.writeUInt16LE(flags, 28); return b; };
+  assert.deepEqual(decode(rec(0)), []); // movement only
+  assert.deepEqual(decode(rec(0x001)), [['click', 0]]); assert.deepEqual(decode(rec(0x004)), [['click', 2]]); assert.deepEqual(decode(rec(0x010)), [['click', 1]]);
+  assert.deepEqual(decode(rec(0x400)), [['wheel']]); assert.deepEqual(decode(rec(0x002)), []); // releasing a button does nothing
+  assert.deepEqual(decode(rec(0x001, 1)), []); // anything but a mouse is ignored
 });

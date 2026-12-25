@@ -13,6 +13,10 @@ function segments(id, values) {
   values.forEach(v => { const b = el('button', { role: 'radio', onclick: () => panel.set(id, v) }); b.value_ = v; seg.append(b); });
   return el('div', { className: 'row' }, el('span', { id: id + '-label' }), seg);
 }
+/* In the Microsoft Store version Windows keeps this setting, so the row leads there. */
+function loginLink() {
+  return el('div', { className: 'row' }, el('span', { id: 'login-label' }), el('button', { className: 'link', id: 'choose', onclick: () => panel.act('login') }));
+}
 function build(s) {
   for (const k of s.choices.coat) {
     const c = el('canvas', { width: 128, height: 128 });
@@ -20,8 +24,9 @@ function build(s) {
     b.value_ = k; $('coat').append(b);
     DogCursor.portrait(c, { coat: k, move: 'sit', t: 0.6, zoom: 1.35 });
   }
-  $('rows').append(segments('size', s.choices.size), ...['sound', 'ball', 'clicks'].map(toggle), ...(s.login === null ? [] : [toggle('login')]), segments('language', s.choices.language));
+  $('rows').append(segments('size', s.choices.size), ...['sound', 'ball', 'clicks'].map(toggle), ...(s.login === null ? [] : [s.login === 'system' ? loginLink() : toggle('login')]), segments('language', s.choices.language));
   for (const k of ['sound', 'ball', 'clicks', 'login', 'shown']) if ($(k)) $(k).onclick = e => panel.set(k, e.currentTarget.getAttribute('aria-checked') !== 'true');
+  $('treat').onclick = () => panel.act('treat');
   $('quit').onclick = () => panel.act('quit'); $('remove').onclick = () => panel.act('remove');
   $('remove').hidden = !s.removable;
   built = true;
@@ -34,6 +39,8 @@ panel.on(s => {
   const t = s.text;
   document.documentElement.lang = s.cfg.language;
   $('name').textContent = t.name; $('version').textContent = s.version; $('quit').textContent = t.quit; $('remove').textContent = t.remove;
+  $('treat').querySelector('span').textContent = t.treat;
+  if ($('choose')) { $('choose').textContent = t.choose; $('login-label').textContent = t.login; }
   pick('coat', s.cfg.coat, s.choices.coat.map(k => t[k])); pick('size', s.cfg.size, t.s); pick('language', s.cfg.language, ['EN', 'VI']);
   for (const [k, v] of Object.entries({ sound: s.cfg.sound, ball: s.cfg.ball, clicks: s.cfg.clicks, login: s.login, shown: s.shown })) {
     if (!$(k)) continue;

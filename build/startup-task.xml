@@ -1,0 +1,4 @@
+
+        <desktop:Extension Category="windows.startupTask" Executable="app\Dog Cursor.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="DogCursorStartup" Enabled="false" DisplayName="Dog Cursor" />
+        </desktop:Extension>

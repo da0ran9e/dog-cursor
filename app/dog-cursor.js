@@ -530,7 +530,7 @@ void main(){
     css.textContent = '@media (any-pointer:fine){html.dog-cursor-on,html.dog-cursor-on *{cursor:none!important}}';
     document.head.appendChild(css);
 
-    let W = 0, H = 0, dpr = 1, cw = 0, ch = 0, quality = min(root.devicePixelRatio || 1, 2);
+    let W = 0, H = 0, dpr = 1, cw = 0, ch = 0, cx = NaN, cy = NaN, quality = min(root.devicePixelRatio || 1, 2);
     const resize = () => {
       W = innerWidth; H = innerHeight; dpr = min(root.devicePixelRatio || 1, 2);
       cw = ch = 0; // fit() allocates it again
@@ -542,13 +542,13 @@ void main(){
       const add = (x, y, r) => { x0 = min(x0, x - r); x1 = max(x1, x + r); y0 = min(y0, y - r); y1 = max(y1, y + r); };
       for (const list of [bits, holes, toys]) for (const b of list) add(b.x, b.y, 32);
       if (mouse.seen && !opt.external) add(mouse.x, mouse.y, 6);
+      x0 = Math.floor(x0 / 128) * 128; y0 = Math.floor(y0 / 128) * 128; // moving the canvas costs more than drawing in it, so move it rarely
       const w = Math.ceil((x1 - x0 + 1) / 256) * 256, h = Math.ceil((y1 - y0 + 1) / 256) * 256;
       if (w > cw || h > ch || w < cw - 256 || h < ch - 256) { // sizes move in steps, so this is rare
         cw = w; ch = h; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
         cv.style.width = cw + 'px'; cv.style.height = ch + 'px';
       }
-      x0 = Math.floor(x0); y0 = Math.floor(y0);
-      cv.style.transform = `translate(${x0}px,${y0}px)`;
+      if (x0 !== cx || y0 !== cy) { cx = x0; cy = y0; cv.style.transform = `translate(${x0}px,${y0}px)`; }
       g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
       g.setTransform(dpr, 0, 0, dpr, -x0 * dpr, -y0 * dpr);
     }
