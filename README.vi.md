@@ -8,7 +8,7 @@ Một chú cún chạy theo con trỏ chuột khắp màn hình. Mã nguồn m�
 
 ## Tải về
 
-**Windows 10 hoặc 11 (64-bit):** tải file `.exe` ở [bản 1.0.0](https://github.com/da0ran9e/dog-cursor/releases/tag/v1.0.0) rồi bấm đúp. Ứng dụng chỉ cài cho tài khoản của bạn.
+**Windows 10 hoặc 11 (64-bit):** tải file `.exe` mới nhất ở [trang phát hành](https://github.com/da0ran9e/dog-cursor/releases) rồi bấm đúp. Ứng dụng chỉ cài cho tài khoản của bạn.
 
 Bộ cài chưa có chữ ký số (xem [chính sách ký](CODE_SIGNING.md)), nên Windows có thể hiện màn hình xanh "Windows protected your PC". Bấm **More info**, rồi **Run anyway**. Trang phát hành có mã SHA-256 để bạn đối chiếu file đã tải.
 
