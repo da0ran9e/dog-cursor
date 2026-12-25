@@ -14,7 +14,7 @@ Bộ cài chưa có chữ ký số, nên Windows có thể hiện màn hình xan
 
 Muốn đổi cài đặt hoặc thoát, bấm **^** ở góc phải thanh taskbar rồi bấm biểu tượng cún. Muốn gỡ thì vào Settings > Apps của Windows.
 
-**macOS (chip Apple, M1 trở lên):** tải file `.dmg` ở [bản 0.2.0](https://github.com/da0ran9e/dog-cursor/releases/tag/v0.2.0), mở ra rồi kéo Dog Cursor vào Applications. Ứng dụng chưa được Apple xác nhận nên macOS sẽ chặn lần đầu. Vào Cài đặt hệ thống > Quyền riêng tư & Bảo mật, bấm **Vẫn mở**.
+**macOS (chip Apple, M1 trở lên):** tải `DogCursor-mac-apple-silicon.zip` ở [bản 0.2.0](https://github.com/da0ran9e/dog-cursor/releases/tag/v0.2.0), giải nén, mở file `.dmg` bên trong rồi kéo Dog Cursor vào Applications. Ứng dụng chưa được Apple xác nhận nên macOS sẽ chặn lần đầu. Vào Cài đặt hệ thống > Quyền riêng tư & Bảo mật, bấm **Vẫn mở**.
 
 Bấm biểu tượng cún trên thanh menu để đổi cài đặt hoặc thoát. Nếu không thấy biểu tượng, mở lại Dog Cursor thì bảng điều khiển hiện ra. Muốn gỡ, bấm **Gỡ khỏi máy…** trong bảng.
 

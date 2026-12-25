@@ -14,7 +14,7 @@ The installer is not code-signed yet, so Windows may show a blue "Windows protec
 
 To change settings or quit, click **^** at the right end of the taskbar, then the dog icon. To remove the app, use Windows Settings > Apps.
 
-**macOS (Apple silicon, M1 or newer):** get the `.dmg` from [version 0.2.0](https://github.com/da0ran9e/dog-cursor/releases/tag/v0.2.0), open it and drag Dog Cursor to Applications. The app is not notarized by Apple, so macOS blocks it the first time. Go to System Settings > Privacy & Security and choose **Open Anyway**.
+**macOS (Apple silicon, M1 or newer):** get `DogCursor-mac-apple-silicon.zip` from [version 0.2.0](https://github.com/da0ran9e/dog-cursor/releases/tag/v0.2.0), unzip it, open the `.dmg` inside and drag Dog Cursor to Applications. The app is not notarized by Apple, so macOS blocks it the first time. Go to System Settings > Privacy & Security and choose **Open Anyway**.
 
 Click the dog in the menu bar to change settings or quit. If you cannot see it, open Dog Cursor again and its panel appears. To remove the app, choose **Remove…** in the panel.
 
