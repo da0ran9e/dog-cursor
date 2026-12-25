@@ -1,7 +1,7 @@
 {
   "name": "dog-cursor",
   "productName": "Dog Cursor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A little dog that follows your mouse pointer around the screen",
   "license": "MIT",
   "author": "da0ran9e",
@@ -13,6 +13,7 @@
     "dist": "electron-builder --publish never"
   },
   "dependencies": {
+    "koffi": "2.16.4",
     "uiohook-napi": "1.5.5"
   },
   "devDependencies": {
@@ -24,8 +25,8 @@
     "appId": "io.github.da0ran9e.dogcursor",
     "files": ["app/**/*", "LICENSE"],
     "artifactName": "DogCursor-${version}-${os}-${arch}.${ext}",
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "zip", "arch": ["x64"] }] },
-    "mac": { "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }], "identity": "-", "hardenedRuntime": false, "category": "public.app-category.entertainment", "extendInfo": { "LSUIElement": true } },
-    "linux": { "target": ["AppImage"], "category": "Amusement" }
+    "win": { "files": ["!node_modules/koffi/**"], "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "zip", "arch": ["x64"] }] },
+    "mac": { "files": ["!node_modules/uiohook-napi/**", "!node_modules/koffi/{doc,src,vendor,lib}/**", "!node_modules/koffi/build/koffi/{freebsd,linux,musl,openbsd,win32}*/**"], "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }], "identity": "-", "hardenedRuntime": false, "category": "public.app-category.entertainment", "extendInfo": { "LSUIElement": true } },
+    "linux": { "files": ["!node_modules/koffi/**"], "target": ["AppImage"], "category": "Amusement" }
   }
 }

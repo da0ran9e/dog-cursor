@@ -10,16 +10,15 @@ const CHOICES = {
   ball: [true, false],
   clicks: [true, false],
 };
-// macOS needs Accessibility permission to hear clicks, so there it is opt-in.
-const defaults = platform => ({ language: 'en', coat: 'golden', size: 1.12, sound: false, ball: false, clicks: platform !== 'darwin' });
+const defaults = () => ({ language: 'en', coat: 'golden', size: 1.12, sound: false, ball: false, clicks: true });
 
-function clean(raw, platform) {
-  const out = defaults(platform);
+function clean(raw) {
+  const out = defaults();
   for (const k of Object.keys(CHOICES)) if (raw && CHOICES[k].includes(raw[k])) out[k] = raw[k];
   return out;
 }
-function load(file, platform) {
-  try { return clean(JSON.parse(fs.readFileSync(file, 'utf8')), platform); } catch { return clean(null, platform); }
+function load(file) {
+  try { return clean(JSON.parse(fs.readFileSync(file, 'utf8'))); } catch { return clean(null); }
 }
 const save = (file, s) => fs.writeFileSync(file, JSON.stringify(s, null, 2));
 

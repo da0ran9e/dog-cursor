@@ -6,6 +6,4 @@
 
 To change the coat, size, sound or language, or to quit, click **^** at the right end of the taskbar, then the dog icon.
 
-There are no macOS or Linux downloads yet.
-
 SHA-256: `{sha}`
