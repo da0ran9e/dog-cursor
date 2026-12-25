@@ -6,6 +6,16 @@ A little dog that follows your mouse pointer around the screen. **[Try it in you
 
 > Version 0.1.0 is experimental. The desktop app has been tried on one Windows 11 machine with a single display. It has not been run on macOS or Linux yet.
 
+## Download
+
+**Windows 10 or 11 (64-bit):** get the `.exe` from the [latest release](https://github.com/da0ran9e/dog-cursor/releases/latest) and double-click it. It installs for your account only.
+
+The installer is not code-signed yet, so Windows may show a blue "Windows protected your PC" screen. Choose **More info**, then **Run anyway**. The release page lists the file's SHA-256 so you can check your download.
+
+To change settings or quit, click **^** at the right end of the taskbar, then the dog icon. To remove the app, use Windows Settings > Apps.
+
+**macOS and Linux:** no download yet. You can run it from source.
+
 ## What it does
 
 Move the mouse and the dog walks, trots or gallops after it. Wiggle the mouse and it shakes its fur. Shake hard and it falls over, dizzy. Leave it alone and it sits, then falls asleep. With "React to clicks and scrolling" on, it nudges on a left click, barks on a right click, jumps on a middle click and digs when you scroll.
@@ -29,7 +39,7 @@ npm start
 
 `npm test` runs the tests and `npm run dist` packages the app for the system you are on. `.github/workflows/build.yml` packages all three systems on GitHub Actions.
 
-Builds are not code-signed, so Windows SmartScreen and macOS Gatekeeper will warn on first launch.
+Builds are not code-signed, so macOS Gatekeeper will warn on first launch as well.
 
 ## Use it on a web page
 

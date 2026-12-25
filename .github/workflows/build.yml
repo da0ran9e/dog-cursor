@@ -1,9 +1,7 @@
-# Packages the app for Windows, macOS and Linux. Run it by hand or push a v* tag.
+# Packages the app for Windows, macOS and Linux. Run it by hand.
 name: build
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
 permissions:
   contents: read
 jobs:
