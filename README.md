@@ -61,6 +61,10 @@ Coats: `golden`, `black`, `spotted`. Call `dog.stop()` to remove it.
 | `app/overlay.*`, `app/preload.js` | Connect the window to the dog |
 | `app/settings.js` | Saved settings |
 
+## Versions
+
+See [CHANGELOG.md](CHANGELOG.md).
+
 ## Inspiration
 
 The idea comes from [Cat cursor](https://cat-cursor-xi.vercel.app/) by [@bitan_builds](https://x.com/bitan_builds). The code, artwork and sounds here were written from scratch. This project is not affiliated with Cat cursor.
