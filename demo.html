@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dog Cursor demo</title>
+<meta name="claude:search" content="A playground where the mouse pointer is a small dog. It follows the mouse across a lawn, nudges, barks, carries a bone, pushes a ball, digs, shakes its fur and falls asleep. Dropping the bone in the food bowl opens the support page. Three coats: golden, black and spotted. Also called a desktop pet.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A little dog that follows your mouse pointer. Play with it here, add it to your own page, or run it on your desktop.">
+<meta property="og:title" content="Dog Cursor demo">
+<meta property="og:description" content="A little dog that follows your mouse pointer.">
+<meta property="og:image" content="https://da0ran9e.github.io/dog-cursor/build/icon.png">
+<link rel="icon" type="image/png" href="app/tray@2x.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+html,body{height:100%}
+body{overflow:hidden;background:var(--grass);font-size:16px;line-height:1.3;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+.set a{display:flex;align-items:center;color:inherit;text-decoration:none}
+h1 a{text-decoration:none;pointer-events:auto}
+#yard{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+header{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:16px 28px;pointer-events:none}
+header>*{pointer-events:auto}
+h1{margin:0;margin-right:auto;font-weight:800;font-size:34px;line-height:1.05;pointer-events:none}
+.set{display:flex;gap:6px}
+.set button,.set a{height:44px;padding:0 16px;border-radius:22px;background:rgba(255,246,226,.42);font-weight:600}
+.set button:hover,.set a:hover{background:rgba(255,246,226,.7)}
+.set button[aria-pressed=true]{background:var(--cream)}
+#coats button{display:flex;align-items:center;gap:4px;padding:0 14px 0 4px}
+#coats canvas{width:40px;height:40px}
+#moves{position:fixed;z-index:1;left:0;right:0;bottom:0;background:var(--deep);color:var(--cream);display:flex;justify-content:center;gap:2px;padding:8px 16px 12px;overflow-x:auto;scrollbar-width:none}
+#moves button{flex:1 0 100px;max-width:124px;border-radius:16px;padding:4px 4px 8px;text-align:center;line-height:1.15}
+#moves button:hover{background:#31573a}
+#moves button.on{background:var(--grass);color:var(--deep)}
+#moves button:focus-visible{outline-color:var(--cream);outline-offset:-3px}
+#moves canvas{display:block;width:80px;height:80px;margin:0 auto}
+#moves b{display:block;font-weight:600;font-size:16px}
+#moves span{display:block;font-size:13.5px;opacity:.85}
+#bowl{position:fixed;z-index:1;width:132px;height:84px;margin:-42px 0 0 -66px;pointer-events:none;overflow:visible}
+#bowl .rim{transition:transform .25s;transform-origin:66px 60px}
+#bowl.open .rim{transform:scale(1.07)}
+#lip{position:fixed;z-index:2147483001;width:132px;height:84px;margin:-42px 0 0 -66px;pointer-events:none;overflow:visible;visibility:hidden}
+#ask{position:fixed;z-index:2147483002;width:min(270px,100vw - 24px);background:var(--cream);border-radius:20px;padding:14px 16px 10px;box-shadow:0 8px 26px #1f3a2547;font-size:16px;line-height:1.35;opacity:0;visibility:hidden;transform:translateY(8px) scale(.96);transform-origin:var(--tip,50%) 100%;transition:opacity .2s,transform .25s cubic-bezier(.3,1.5,.5,1),visibility .2s}
+#ask.up{opacity:1;visibility:visible;transform:none}
+#ask::after{content:"";position:absolute;bottom:-9px;left:var(--tip,50%);width:20px;height:20px;margin-left:-10px;background:inherit;transform:rotate(45deg);border-radius:4px}
+#ask p{margin:0}
+#ask div{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+#ask div>*{min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+#ask button{text-decoration:none;color:var(--soft)}
+#nogl{position:fixed;inset:40% 24px auto;text-align:center;font-size:18px}
+@media(max-width:700px){header{padding:12px 14px;gap:6px}h1{font-size:26px;width:100%}.set{overflow-x:auto;scrollbar-width:none;max-width:100%}.set>*{flex:none}.set button,.set a{padding:0 12px}#moves{justify-content:flex-start}#moves button{flex-basis:92px}#moves canvas{width:64px;height:64px}}
+</style>
+</head>
+<body>
+<canvas id="yard" aria-hidden="true"></canvas>
+<header>
+<h1><a href="./">Dog Cursor</a></h1>
+<div class="set" id="coats" role="group" aria-label="Coat"></div>
+<div class="set"><button id="bones" aria-pressed="false" data-vi="Khung xương">Skeleton</button><button id="sound" aria-pressed="true" data-vi="Tiếng">Sound</button><button data-lang></button></div>
+</header>
+<main id="moves" aria-label="What the dog can do"></main>
+<svg id="bowl" viewBox="0 0 132 84" aria-hidden="true"><ellipse cx="66" cy="70" rx="64" ry="13" fill="#23402a" opacity=".22"/><g class="rim"><path d="M14 34h104l12 32q-64 20-128 0z" fill="#d8573f"/><path d="M96 34h22l12 32q-18 6-34 8z" fill="#b8432f"/><ellipse cx="66" cy="34" rx="53" ry="15" fill="#e8705a"/><ellipse cx="66" cy="35" rx="45" ry="11" fill="#7d2c20"/><path d="M52 61a5 5 0 0 1-3-8 5 5 0 0 1 8-1h18a5 5 0 0 1 8 1 5 5 0 0 1-3 8 5 5 0 0 1-6-1H58a5 5 0 0 1-6 1z" fill="#fff6e2"/></g></svg>
+<svg id="lip" viewBox="0 0 132 84" aria-hidden="true"><path d="M14 36q52 26 104 0l12 30q-64 20-128 0z" fill="#d8573f"/><path d="M96 45q14-3 22-9l12 30q-18 6-34 8z" fill="#b8432f"/><path d="M52 63a5 5 0 0 1-3-8 5 5 0 0 1 8-1h18a5 5 0 0 1 8 1 5 5 0 0 1-3 8 5 5 0 0 1-6-1H58a5 5 0 0 1-6 1z" fill="#fff6e2"/></svg>
+<div id="ask" role="status"><p></p><div><button id="later"></button><a id="kofi" target="_blank" rel="noopener"></a></div></div>
+<p id="nogl" hidden>WebGL is off in this browser, so the dog cannot be drawn.</p>
+<script src="site.js"></script><script src="app/dog-cursor.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+// The lawn: patches and tufts of grass, drawn once.
+const yard = $('yard'), moves = $('moves'), bar = () => moves.offsetHeight;
+function drawYard() {
+  const d = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight, c = yard.getContext('2d');
+  yard.width = w * d; yard.height = h * d; c.scale(d, d);
+  let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  c.fillStyle = '#7db457'; c.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? '#83ba5c' : '#79b053'; c.beginPath(); c.ellipse(r() * w, r() * h, 120 + r() * 200, 50 + r() * 80, 0, 0, 7); c.fill(); }
+  c.lineCap = 'round';
+  for (let i = 0; i < w * h / 9000; i++) {
+    const x = r() * w, y = 70 + r() * h, k = .7 + r() * .6;
+    c.strokeStyle = r() > .5 ? '#5f9540' : '#98cb70'; c.lineWidth = 2.4 * k;
+    for (const a of [-5, 0, 5]) { c.beginPath(); c.moveTo(x + a * .5 * k, y); c.quadraticCurveTo(x + a * .6 * k, y - 6 * k, x + a * 1.3 * k, y - (a ? 9 : 12) * k); c.stroke(); }
+    if (r() > .88) { c.fillStyle = '#fff'; for (let j = 0; j < 5; j++) { const a = j * 1.257; c.beginPath(); c.arc(x + 14 + Math.cos(a) * 3.4, y - 4 + Math.sin(a) * 3, 2.3, 0, 7); c.fill(); } c.fillStyle = '#ffc928'; c.beginPath(); c.arc(x + 14, y - 4, 2.1, 0, 7); c.fill(); }
+  }
+}
+drawYard(); addEventListener('resize', () => { drawYard(); dog && dog.bounds(70, bar()); });
+
+const LIST = [ // English and Vietnamese name, mouse gesture, move, thumbnail pose
+  [['Nudge', 'left click'], ['Hích mũi', 'bấm trái'], 'nudge', { t: .13 }],
+  [['Bark', 'right click'], ['Sủa', 'bấm phải'], 'bark', { t: .09 }],
+  [['Jump', 'middle click'], ['Nhảy', 'bấm nút giữa'], 'jump', { t: .33, dy: .12 }],
+  [['Dig', 'scroll'], ['Đào đất', 'cuộn chuột'], 'dig', { t: .1, yaw: 1 }],
+  [['Shake off', 'wiggle'], ['Rũ lông', 'lắc nhẹ'], 'shake', { t: .5 }],
+  [['Dizzy', 'shake hard'], ['Chóng mặt', 'lắc mạnh'], 'dizzy', { t: 1.2, dy: -.14 }],
+  [['Chase tail', 'while loading'], ['Đuổi đuôi', 'khi đang tải'], 'chase', { t: .1 }],
+  [['Sit', 'rest 3 seconds'], ['Ngồi', 'để yên 3 giây'], 'sit', { t: .5 }],
+  [['Sleep', 'rest 9 seconds'], ['Ngủ', 'để yên 9 giây'], 'sleep', { t: 1, dy: -.12 }],
+];
+const COAT = { golden: 'Vàng', black: 'Mực', spotted: 'Đốm' };
+let coat = 'golden';
+try { coat = localStorage.getItem('dog-coat') || coat; } catch {}
+if (!DogCursor.coats[coat]) coat = 'golden';
+
+$('coats').innerHTML = Object.keys(DogCursor.coats).map(k => `<button data-k="${k}"><canvas width="80" height="80"></canvas><span data-vi="${COAT[k]}">${DogCursor.coats[k].name}</span></button>`).join('');
+moves.innerHTML = LIST.map(([en, vi, m]) => `<button data-m="${m}"><canvas width="160" height="160"></canvas><b data-vi="${vi[0]}">${en[0]}</b><span data-vi="${vi[1]}">${en[1]}</span></button>`).join('');
+const dog = DogCursor.start({ coat, toys: true, bottom: bar(), top: 70 });
+$('nogl').hidden = !!dog;
+
+function dress() {
+  LIST.forEach(([, , move, o], i) => DogCursor.portrait(moves.children[i].firstChild, { zoom: .86, move, coat, ...o }));
+  for (const b of $('coats').children) b.setAttribute('aria-pressed', b.dataset.k === coat);
+}
+for (const b of $('coats').children) DogCursor.portrait(b.firstChild, { coat: b.dataset.k, zoom: .95, yaw: .5, t: .3 });
+dress();
+$('coats').onclick = e => { const b = e.target.closest('button'); if (!b) return; coat = b.dataset.k; dog && dog.setCoat(coat); dress(); try { localStorage.setItem('dog-coat', coat); } catch {} };
+moves.onclick = e => { const b = e.target.closest('button'); b && dog && dog.trigger(b.dataset.m); };
+if (dog) {
+  dog.on('state', s => { for (const b of moves.children) b.classList.toggle('on', b.dataset.m === s); });
+  for (const [id, f] of [['bones', 'setBones'], ['sound', 'setSound']]) $(id).onclick = e => { const v = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', v); dog[f](v); };
+  document.fonts && document.fonts.ready.then(() => dog.bounds(70, bar()));
+}
+window.dog = dog;
+
+/* The bowl. Picking up the bone brings up a short invitation; dropping the bone in the bowl opens the support page. */
+const ASK = {
+  en: { hi: 'That bone looks tasty! Drop it in the bowl to treat the dog to a real one on Ko-fi.', eat: 'Yum! Opening Ko-fi in a new tab. Thank you!', blocked: 'Yum! Your browser kept the page closed, so here is the link.', later: 'Maybe later', go: 'Open Ko-fi' },
+  vi: { hi: 'Cún mê cục xương này lắm! Thả vào bát để mời cún một cục xương thật trên Ko-fi nhé.', eat: 'Măm măm! Trang Ko-fi đang mở ở tab mới. Cảm ơn bạn!', blocked: 'Măm măm! Trình duyệt chưa cho mở trang, bạn bấm link này nhé.', later: 'Để sau', go: 'Mở Ko-fi' },
+};
+const bowl = $('bowl'), lip = $('lip'), ask = $('ask'), at = { x: 0, y: 0 };
+let said = 'hi', quiet = false, eating = false;
+const bone = () => dog && dog.toys.find(t => t.kind === 'bone');
+function words() {
+  const t = ASK[site.lang]; ask.firstChild.textContent = t[said]; $('later').textContent = t.later; $('kofi').textContent = t.go; $('kofi').href = site.KOFI;
+  if (dog) dog.setBark(site.lang === 'vi' ? 'GÂU!' : 'WOOF!');
+}
+function place() {
+  at.x = innerWidth - Math.max(84, innerWidth * .12); at.y = innerHeight - bar() - 74;
+  for (const e of [bowl, lip]) { e.style.left = at.x + 'px'; e.style.top = at.y + 'px'; }
+  const w = ask.offsetWidth, x = Math.max(12, Math.min(at.x - w / 2, innerWidth - w - 12));
+  ask.style.left = x + 'px'; ask.style.bottom = innerHeight - at.y + 62 + 'px'; ask.style.setProperty('--tip', at.x - x + 'px');
+}
+const say = what => { said = what; words(); place(); ask.classList.add('up'); };
+const hush = () => ask.classList.remove('up');
+const rest = b => { b.x = Math.max(40, at.x - Math.min(230, innerWidth * .42)); b.y = at.y - 6; b.vx = b.vy = 0; b.a = .4; };
+site.on(words); addEventListener('resize', place); site.show(); place();
+document.fonts && document.fonts.ready.then(place);
+$('later').onclick = () => { quiet = true; hush(); };
+addEventListener('keydown', e => { if (e.key === 'Escape') { quiet = true; hush(); } });
+if (dog) {
+  rest(bone());
+  dog.on('grab', t => { if (t.kind !== 'bone' || eating) return; bowl.classList.add('open'); if (!quiet) say('hi'); });
+  dog.on('drop', t => {
+    if (t.kind !== 'bone' || eating) return;
+    bowl.classList.remove('open');
+    if (Math.hypot((t.x - at.x) * .8, t.y - at.y) > 74) return;
+    eating = true; t.x = at.x; t.y = at.y - 12; t.vx = t.vy = 0; t.a = .15; lip.style.visibility = 'visible';
+    dog.trigger('dig'); say('eat');
+    const tab = open(site.KOFI, '_blank'); // must happen inside the drop itself, or browsers block it
+    if (tab) tab.opener = null; else say('blocked');
+    setTimeout(() => { lip.style.visibility = 'hidden'; const b = bone(); if (b) rest(b); eating = false; }, 2600);
+    setTimeout(() => { if (said === 'eat') hush(); }, 7000);
+  });
+  if (new URLSearchParams(location.search).has('bone')) setTimeout(() => say('hi'), 900); // arrived from the bone link
+}
+}
+</script>
+</body>
+</html>

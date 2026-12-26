@@ -2,7 +2,7 @@
 
 ![Dog Cursor](preview.webp)
 
-A little dog that follows your mouse pointer around the screen. **[Try it in your browser](https://da0ran9e.github.io/dog-cursor/)** · [Tiếng Việt](README.vi.md)
+A little dog that follows your mouse pointer around the screen. **[Try it in your browser](https://da0ran9e.github.io/dog-cursor/demo.html)** · [Tiếng Việt](README.vi.md)
 
 > Dog Cursor is experimental. It has been tried on one Windows 11 machine with a single display and on Apple silicon Macs. It has not been run on Linux yet.
 
@@ -49,7 +49,7 @@ Builds are not code-signed, so macOS Gatekeeper will warn on first launch as wel
 
 ## Use it on a web page
 
-You only need `app/dog-cursor.js`. See `index.html` for a playground.
+You only need `app/dog-cursor.js`. See `demo.html` for a playground.
 
 ```html
 <script src="dog-cursor.js"></script>

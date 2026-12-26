@@ -572,6 +572,7 @@ void main(){
     setToys(opt.toys);
     const listeners = {};
     const emit = s => { if (listeners.state) listeners.state(s); };
+    const tell = (e, toy) => { if (listeners[e]) listeners[e](toy); }; // 'grab' and 'drop' hand over the toy itself: kind, x, y
 
     function go(name) {
       if (move === name && !LENGTH[name]) return;
@@ -627,15 +628,15 @@ void main(){
       if (!carry) return;
       const quick = performance.now() - mouse.at < 90;
       carry.vx = quick ? clamp(mouse.vx, -1500, 1500) * 0.7 : 0; carry.vy = quick ? clamp(mouse.vy, -1500, 1500) * 0.7 : 0;
-      carry.free = clock + 0.45; carry = null;
+      carry.free = clock + 0.45; const toy = carry; carry = null; tell('drop', toy);
     };
     on(root, 'resize', resize);
     if (!opt.external) { // external: the host reports the mouse through api.point, api.click and api.wheel
       on(root, 'pointermove', moved, { passive: true });
       on(root, 'pointerdown', e => {
         moved(e);
-        const toy = toys.find(t => hypot(t.x - mouse.x, t.y - mouse.y) < t.r + 22);
-        if (toy && e.button === 0) { carry = toy; if (toy.kind === 'ball') sound.play('squeak'); emit('carry'); return; }
+        const toy = toys.find(t => hypot(t.x - mouse.x, min(abs(t.y - mouse.y), abs(t.y - mouse.y - lift(e)))) < t.r + 22); // a finger may press the toy itself or use the lifted nose
+        if (toy && e.button === 0) { carry = toy; if (toy.kind === 'ball') sound.play('squeak'); emit('carry'); tell('grab', toy); return; }
         click(e.button);
       });
       on(root, 'pointerup', release); on(root, 'pointercancel', release);
@@ -878,7 +879,7 @@ void main(){
       setLoading(v) { loading = !!v; }, setScale(v) { if (v > 0) opt.scale = v; }, setToys, setBark(v) { opt.barkText = v; },
       point(x, y) { point(x, y, performance.now()); }, click, wheel,
       moveTo(x, y) { mouse.x = nose.x = x + opt.offset[0]; mouse.y = nose.y = y + opt.offset[1]; still_t = 0; }, bounds(top, bottom) { opt.top = top; opt.bottom = bottom; },
-      get state() { return moving && move === 'idle' ? 'walk' : move; },
+      get toys() { return toys; }, get state() { return moving && move === 'idle' ? 'walk' : move; },
       pause() { cancelAnimationFrame(raf); clearTimeout(nap); raf = nap = 0; }, resume() { api.pause(); last = performance.now(); next(); }, tick,
       stop() { api.pause(); off.forEach(f => f()); cv.remove(); css.remove(); sound.close(); document.documentElement.classList.remove('dog-cursor-on'); },
     };
