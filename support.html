@@ -4,52 +4,9 @@
 <meta charset="utf-8">
 <title>Give the dog a bone · Dog Cursor</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Dog Cursor is free. If it makes your work day nicer, you can buy the dog a bone.">
-<link rel="icon" type="image/png" href="app/tray@2x.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
-<style>
-:root{color-scheme:light;--grass:#7db457;--deep:#23402a;--cream:#fff6e2}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:72px 20px 40px;background:var(--grass);color:var(--deep);font:500 18px/1.45 "Baloo 2",system-ui,sans-serif}
-main{width:100%;max-width:440px;background:var(--cream);border-radius:28px;padding:32px 28px 28px;text-align:center}
-h1{margin:0 0 8px;font-weight:800;font-size:32px;line-height:1.1;text-wrap:balance}
-p{margin:0 0 20px}
-img.qr{display:block;width:min(280px,100%);margin:0 auto 12px;border-radius:12px;background:#fff}
-.pay{display:inline-block;padding:12px 26px;border-radius:26px;background:var(--deep);color:var(--cream);font-weight:600;text-decoration:none}
-.pay:hover{background:#31573a}
-.note{font-size:15px;margin:20px 0 0}
-nav{position:fixed;top:16px;left:20px;right:20px;display:flex;justify-content:space-between}
-nav a,nav button{font:600 16px/1 "Baloo 2",system-ui,sans-serif;color:inherit;background:rgba(255,246,226,.42);border:0;border-radius:20px;padding:12px 16px;text-decoration:none;cursor:pointer}
-nav a:hover,nav button:hover{background:rgba(255,246,226,.7)}
-a:focus-visible,button:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
-</style>
+<!-- The desktop app opens this address. The bone and the bowl live in the demo. -->
+<script>location.replace('demo.html?bone' + location.hash);</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://ko-fi.com/0ran9e"></noscript>
 </head>
-<body>
-<nav><a href="./">Dog Cursor</a><button id="lang"></button></nav>
-<main><h1 id="title"></h1><p id="lead"></p><div id="way"></div><p class="note" id="note"></p></main>
-<script src="app/dog-cursor.js"></script>
-<script>
-{
-// Ways to give. An empty value shows "coming soon" instead.
-const GIVE = { qr: '', kofi: 'https://ko-fi.com/0ran9e' };
-const TEXT = {
-  en: { title: 'Give the dog a bone', lead: 'Dog Cursor is free and stays free. If the dog makes your work day a little nicer, you can buy it a bone.', pay: 'Buy a bone on Ko-fi', soon: 'Coming soon. A kind word helps too.', note: 'Nothing in the app is locked behind this.', other: 'Tiếng Việt' },
-  vi: { title: 'Mời cún cục xương', lead: 'Cún con trỏ miễn phí và sẽ luôn miễn phí. Nếu cún làm giờ làm việc của bạn vui hơn một chút, bạn có thể mời cún cục xương.', pay: 'Mời qua Ko-fi', alt: 'Mã QR để ủng hộ', scan: 'Quét bằng ứng dụng ngân hàng hoặc MoMo', soon: 'Sắp có. Một lời khen cũng làm cún vui.', note: 'Không ủng hộ thì cún vẫn làm đủ mọi trò.', other: 'English' },
-};
-const $ = id => document.getElementById(id);
-function show() {
-  const lang = location.hash === '#vi' || (!location.hash && navigator.language.startsWith('vi')) ? 'vi' : 'en', t = TEXT[lang], way = $('way');
-  document.documentElement.lang = lang; document.title = t.title + ' · Dog Cursor';
-  $('title').textContent = t.title; $('lead').textContent = t.lead; $('note').textContent = t.note; $('lang').textContent = t.other;
-  $('lang').onclick = () => { location.hash = lang === 'vi' ? 'en' : 'vi'; };
-  way.replaceChildren();
-  if (lang === 'vi' && GIVE.qr) way.append(Object.assign(new Image(), { className: 'qr', src: GIVE.qr, alt: t.alt }), t.scan);
-  if (GIVE.kofi && !(lang === 'vi' && GIVE.qr)) way.append(Object.assign(document.createElement('a'), { className: 'pay', href: GIVE.kofi, textContent: t.pay }));
-  if (!way.childNodes.length) way.append(Object.assign(document.createElement('strong'), { textContent: t.soon }));
-}
-addEventListener('hashchange', show); show();
-DogCursor.start({ coat: 'golden', sound: false }); // no toys: they would cover the QR code
-}
-</script>
-</body>
+<body><p><a href="demo.html?bone">Give the dog a bone</a></p></body>
 </html>

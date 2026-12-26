@@ -3,109 +3,111 @@
 <head>
 <meta charset="utf-8">
 <title>Dog Cursor</title>
-<meta name="claude:search" content="A playground where the mouse pointer is a small dog. It follows the mouse across a lawn, nudges, barks, carries a bone, pushes a ball, digs, shakes its fur and falls asleep. Three coats: golden, black and spotted. Also called a desktop pet.">
+<meta name="claude:search" content="Title page of Dog Cursor, a free desktop pet: a small dog that follows the mouse pointer. A sunny garden with a dog house, a live dog, and buttons for the demo, the Windows and Mac downloads, Microsoft Store and the install guide.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A little dog that follows your mouse pointer. Play with it here, add it to your own page, or run it on your desktop.">
+<meta name="description" content="A little dog that follows your mouse while you work. Free for Windows and Mac.">
 <meta property="og:title" content="Dog Cursor">
-<meta property="og:description" content="A little dog that follows your mouse pointer.">
+<meta property="og:description" content="A little dog that follows your mouse while you work. Free for Windows and Mac.">
 <meta property="og:image" content="https://da0ran9e.github.io/dog-cursor/build/icon.png">
 <link rel="icon" type="image/png" href="app/tray@2x.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
+<link rel="stylesheet" href="site.css">
 <style>
-:root{color-scheme:light;--grass:#7db457;--deep:#23402a;--cream:#fff6e2;--red:#dc3a2f}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{margin:0;overflow:hidden;background:var(--grass);color:var(--deep);font:500 16px/1.3 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
-.set a{display:flex;align-items:center;color:inherit;text-decoration:none}
-button:focus-visible,a:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
-#yard{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
-header{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:16px 28px;pointer-events:none}
-header>*{pointer-events:auto}
-h1{margin:0;margin-right:auto;font-weight:800;font-size:34px;line-height:1.05;pointer-events:none}
-.set{display:flex;gap:6px}
-.set button,.set a{height:44px;padding:0 16px;border-radius:22px;background:rgba(255,246,226,.42);font-weight:600}
-.set button:hover,.set a:hover{background:rgba(255,246,226,.7)}
-.set button[aria-pressed=true]{background:var(--cream)}
-#coats button{display:flex;align-items:center;gap:4px;padding:0 14px 0 4px}
-#coats canvas{width:40px;height:40px}
-#moves{position:fixed;z-index:1;left:0;right:0;bottom:0;background:var(--deep);color:var(--cream);display:flex;justify-content:center;gap:2px;padding:8px 16px 12px;overflow-x:auto;scrollbar-width:none}
-#moves button{flex:1 0 100px;max-width:124px;border-radius:16px;padding:4px 4px 8px;text-align:center;line-height:1.15}
-#moves button:hover{background:#31573a}
-#moves button.on{background:var(--grass);color:var(--deep)}
-#moves button:focus-visible{outline-color:var(--cream);outline-offset:-3px}
-#moves canvas{display:block;width:80px;height:80px;margin:0 auto}
-#moves b{display:block;font-weight:600;font-size:16px}
-#moves span{display:block;font-size:13.5px;opacity:.85}
-#nogl{position:fixed;inset:40% 24px auto;text-align:center;font-size:18px}
-@media(max-width:700px){header{padding:12px 14px}h1{font-size:26px;width:100%}.set button,.set a{padding:0 12px}#moves{justify-content:flex-start}#moves button{flex-basis:92px}#moves canvas{width:64px;height:64px}}
+html{background:#6aa548}
+body{min-height:100svh;position:relative;display:grid;grid-template-rows:auto 1fr auto;overflow-x:clip}
+#scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+nav{display:flex;justify-content:flex-end;gap:4px;padding:14px max(16px,2vw)}
+nav a,nav button{height:44px;padding:0 14px;border-radius:22px;display:flex;align-items:center;font-weight:600;font-size:16px;text-decoration:none}
+nav a:hover,nav button:hover{background:#fff6e299}
+main{align-self:center;justify-self:center;width:min(440px,100% - 32px);text-align:center;padding-bottom:5vh}
+h1{margin:0;font-weight:800;font-size:clamp(56px,13vw,96px);line-height:.95;letter-spacing:-.02em;color:var(--deep);text-shadow:0 3px 0 #fff6e2}
+h1+p{margin:10px auto 26px;font-size:20px;line-height:1.3;max-width:20em;text-wrap:balance}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu>*{min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 14px;border-radius:18px;background:var(--cream);box-shadow:0 4px 0 #1f3a2540;font-weight:600;font-size:18px;line-height:1.15;text-decoration:none}
+.menu a:hover{background:#fff}
+.menu a:active{transform:translateY(3px);box-shadow:0 1px 0 #1f3a2540}
+.menu .wide{grid-column:1/-1}
+.menu .play{min-height:68px;background:var(--deep);color:var(--cream);font-size:25px;font-weight:800;box-shadow:0 5px 0 #13261a}
+.menu .play:hover{background:#31573a}
+.menu .soon{background:#fff6e2a6;box-shadow:none}
+.menu small{font-size:14px;font-weight:500;opacity:.85}
+.menu svg{flex:none;width:20px;height:20px}
+footer{display:flex;align-items:flex-end;justify-content:flex-end;padding:0 max(16px,2vw) 12px;font-size:15px}
+footer>a:first-child{padding:12px 0;font-weight:600;color:#17301d}
+#tag{display:grid;justify-items:center;text-decoration:none;font-weight:600;font-size:14px;line-height:1.1;width:104px;text-align:center;color:#17301d}
+#tag svg{width:76px;height:92px;overflow:visible}
+#tag g{transform-origin:38px 8px;transition:transform .35s cubic-bezier(.3,1.8,.5,1);transform:rotate(-3deg)}
+#tag:hover g,#tag:focus-visible g{transform:rotate(9deg)}
+@media(max-width:480px){.menu>*{font-size:16px;padding:6px 8px}h1+p{font-size:18px;margin-bottom:20px}}
+@media(prefers-reduced-motion:reduce){#tag g{transition:none}}
+#tag span{background:var(--cream);border-radius:12px;padding:6px 10px 4px;white-space:nowrap;margin-top:2px}
+#tag{width:auto}
 </style>
 </head>
 <body>
-<canvas id="yard" aria-hidden="true"></canvas>
-<header>
+<svg id="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9fdaf2"/><stop offset=".62" stop-color="#e6f6e4"/></linearGradient>
+<linearGradient id="lawn" x2="0" y2="1"><stop stop-color="#8cc463"/><stop offset="1" stop-color="#6aa548"/></linearGradient>
+<g id="tuft" fill="none" stroke-width="4" stroke-linecap="round"><path d="M-6 0q-1-8-7-14M0 0V-19M6 0q1-8 7-14"/></g>
+<g id="daisy"><path d="M0 0V-16" stroke="#4c8436" stroke-width="3"/><g fill="#fff"><circle cx="-6" cy="-19" r="5"/><circle cx="6" cy="-19" r="5"/><circle cy="-26" r="5"/><circle cx="-3.500" cy="-13" r="5"/><circle cx="3.500" cy="-13" r="5"/></g><circle cy="-19" r="4" fill="#ffc928"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1440v900H0z"/>
+<circle cx="1000" cy="170" r="62" fill="#ffe58a"/>
+<g fill="#fff"><path d="M190 190a34 34 0 0 1 62-22 44 44 0 0 1 82 8 28 28 0 0 1 8 54H200a22 22 0 0 1-10-40z"/><path opacity=".8" d="M905 262a24 24 0 0 1 45-15 32 32 0 0 1 60 6 20 20 0 0 1 5 38H912a16 16 0 0 1-7-29z"/></g>
+<path fill="#b9dfae" d="M0 520q180-130 390-60t430-20 620 40v420H0z"/>
+<path fill="#9fd083" d="M0 600q240-110 520-30t520-30 400 20v340H0z"/>
+<g><path fill="#7a4d2c" d="M168 470h34v190h-34z"/><path fill="#5f3a20" d="M188 470h14v190h-14z"/><path fill="#5d9b45" d="M185 268c70-6 124 44 116 104 34 34 14 104-44 108-36 26-104 26-142 0-60-4-80-72-44-108-8-60 44-110 114-104z"/><path fill="#4b8638" d="M185 268c70-6 124 44 116 104 34 34 14 104-44 108-20 14-50 20-76 18 60-20 90-70 78-120-6-50-30-88-74-110z"/><path fill="#79b85b" d="M110 350a60 60 0 0 1 56-52" stroke="#79b85b" stroke-width="12" stroke-linecap="round" fill-opacity="0"/></g>
+<path fill="url(#lawn)" d="M0 660q360-80 760-26t680-18v284H0z"/>
+<g fill="#fff6e2"><path d="M840 588h22v84h-22zM900 584h22v84h-22zM960 580h22v84h-22zM1300 572h22v84h-22zM1360 572h22v84h-22zM1420 572h22v84h-22z"/><path fill="#e9dcbb" d="M826 604h174v14H826zM826 636h174v14H826zM1290 594h160v14h-160zM1290 626h160v14h-160z"/></g>
+<g>
+<ellipse cx="1156" cy="724" rx="196" ry="26" fill="#3f7030" opacity=".35"/>
+<path fill="#d8573f" d="M1030 548h220v176h-220z"/><path fill="#b8432f" d="M1250 548h60v160l-60 16z"/>
+<path fill="none" stroke="#b8432f" stroke-width="4" d="M1030 592h220M1030 636h220M1030 680h220"/>
+<path fill="#41301f" d="M1088 724v-78a52 52 0 0 1 104 0v78z"/><path fill="#2c1f13" d="M1088 724v-78a52 52 0 0 1 30-47v125z"/>
+<path fill="#fff6e2" d="M1140 430l140 124h-34l-106-94-106 94h-34z"/><path fill="#8a5a30" d="M1140 430h66l134 118-60 6z"/><path fill="#d8573f" d="M1046 552l94-83 94 83z"/>
+<path fill="#fff6e2" d="M1108 520a9 9 0 0 1 9-14 9 9 0 0 1 9 6h28a9 9 0 0 1 18 2 9 9 0 0 1 0 14 9 9 0 0 1-18 2h-28a9 9 0 0 1-18 0 9 9 0 0 1 0-10z"/>
+</g>
+<g><path fill="#4c8436" d="M0 900v-92q50-26 100-8 40-30 96-6 54-6 70 40 40 10 34 66zM1440 900v-70q-60-30-104 4-60-8-72 66z"/><path fill="#3f7230" d="M0 900v-52q70-26 130 8 60 4 66 44zM1440 900v-36q-60-20-92 36z"/></g>
+<g stroke="#5f9540"><use href="#tuft" x="420" y="790"/><use href="#tuft" x="640" y="850"/><use href="#tuft" x="960" y="820"/><use href="#tuft" x="560" y="720"/></g><g stroke="#a5d57d"><use href="#tuft" x="500" y="836"/><use href="#tuft" x="800" y="730"/><use href="#tuft" x="880" y="872"/><use href="#tuft" x="330" y="740"/></g>
+<use href="#daisy" x="452" y="772"/><use href="#daisy" x="478" y="786"/><use href="#daisy" x="1010" y="850"/><use href="#daisy" x="730" y="860"/><use href="#daisy" x="350" y="862"/><use href="#daisy" x="920" y="762"/>
+</svg>
+<nav><a href="privacy.html" data-vi="Quyền riêng tư">Privacy</a><a href="https://github.com/da0ran9e/dog-cursor">GitHub</a><button data-lang></button></nav>
+<main>
 <h1>Dog Cursor</h1>
-<div class="set" id="coats" role="group" aria-label="Coat"></div>
-<div class="set"><button id="bones" aria-pressed="false">Show bones</button><button id="sound" aria-pressed="true">Sound</button><a href="https://github.com/da0ran9e/dog-cursor">GitHub</a></div>
-</header>
-<main id="moves" aria-label="What the dog can do"></main>
-<p id="nogl" hidden>WebGL is off in this browser, so the dog cannot be drawn.</p>
-<script src="app/dog-cursor.js"></script>
+<p data-vi="Chú cún nhỏ chạy theo con trỏ chuột trong lúc bạn làm việc.">A little dog that follows your mouse while you work.</p>
+<div class="menu">
+<a class="wide play" href="demo.html" data-vi="Chơi thử">Play the demo</a>
+<a href="https://github.com/da0ran9e/dog-cursor/releases" data-get="win"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 3.500 9 2.300v7.200H1zM10 2.200 19 1v8.500h-9zM1 10.500h8v7.200L1 16.500zM10 10.500h9V19l-9-1.200z"/></svg><span data-vi="Tải cho Windows">Get for Windows</span></a>
+<a href="https://github.com/da0ran9e/dog-cursor/releases" data-get="mac"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="14" height="10" rx="1.500"/><path d="M1 16.500h18" stroke-linecap="round"/></svg><span data-vi="Tải cho Mac">Get for Mac</span></a>
+<!-- When the Store listing is live, turn this into <a href="https://apps.microsoft.com/detail/..."> and drop "soon". -->
+<span class="soon"><span>Microsoft Store<br><small data-vi="Sắp có">Coming soon</small></span></span>
+<a href="install.html" data-vi="Hướng dẫn cài đặt">How to install</a>
+</div>
+</main>
+<footer>
+<a id="tag" href="demo.html?bone"><svg viewBox="0 0 76 92" aria-hidden="true"><path d="M38 0v10" stroke="#5f3a20" stroke-width="5" stroke-linecap="round"/><g><path d="M38 8 24 34M38 8l14 26" stroke="#c9463a" stroke-width="3.500" fill="none"/><circle cx="38" cy="58" r="30" fill="#e2a93b"/><path d="M38 28a30 30 0 0 1 12 57.500A34 34 0 0 0 38 28z" fill="#c98c25"/><circle cx="38" cy="58" r="23" fill="#f3c55f"/><path d="M27 60.500a5 5 0 0 1-3.500-8 5 5 0 0 1 8.500-1.500h12a5 5 0 0 1 8.500 1.500 5 5 0 0 1 0 8 5 5 0 0 1 0 0 5 5 0 0 1-8.500 4.500H32a5 5 0 0 1-8.500-1.500z" fill="#fff6e2" stroke="#8a5a30" stroke-width="2.500" stroke-linejoin="round"/></g></svg><span data-vi="Mời cún cục xương">Give the dog a bone</span></a></footer>
+<script src="site.js"></script><script src="app/dog-cursor.js"></script>
 <script>
 {
-const $ = id => document.getElementById(id);
-// The lawn: patches and tufts of grass, drawn once.
-const yard = $('yard'), moves = $('moves'), bar = () => moves.offsetHeight;
-function drawYard() {
-  const d = Math.min(devicePixelRatio || 1, 2), w = innerWidth, h = innerHeight, c = yard.getContext('2d');
-  yard.width = w * d; yard.height = h * d; c.scale(d, d);
-  let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
-  c.fillStyle = '#7db457'; c.fillRect(0, 0, w, h);
-  for (let i = 0; i < 9; i++) { c.fillStyle = i % 2 ? '#83ba5c' : '#79b053'; c.beginPath(); c.ellipse(r() * w, r() * h, 120 + r() * 200, 50 + r() * 80, 0, 0, 7); c.fill(); }
-  c.lineCap = 'round';
-  for (let i = 0; i < w * h / 9000; i++) {
-    const x = r() * w, y = 70 + r() * h, k = .7 + r() * .6;
-    c.strokeStyle = r() > .5 ? '#5f9540' : '#98cb70'; c.lineWidth = 2.4 * k;
-    for (const a of [-5, 0, 5]) { c.beginPath(); c.moveTo(x + a * .5 * k, y); c.quadraticCurveTo(x + a * .6 * k, y - 6 * k, x + a * 1.3 * k, y - (a ? 9 : 12) * k); c.stroke(); }
-    if (r() > .88) { c.fillStyle = '#fff'; for (let j = 0; j < 5; j++) { const a = j * 1.257; c.beginPath(); c.arc(x + 14 + Math.cos(a) * 3.4, y - 4 + Math.sin(a) * 3, 2.3, 0, 7); c.fill(); } c.fillStyle = '#ffc928'; c.beginPath(); c.arc(x + 14, y - 4, 2.1, 0, 7); c.fill(); }
-  }
-}
-drawYard(); addEventListener('resize', () => { drawYard(); dog && dog.bounds(70, bar()); });
-
-const LIST = [ // name, mouse gesture, move, thumbnail pose
-  ['Nudge', 'left click', 'nudge', { t: .13 }],
-  ['Bark', 'right click', 'bark', { t: .09 }],
-  ['Jump', 'middle click', 'jump', { t: .33, dy: .12 }],
-  ['Dig', 'scroll', 'dig', { t: .1, yaw: 1 }],
-  ['Shake off', 'wiggle', 'shake', { t: .5 }],
-  ['Dizzy', 'shake hard', 'dizzy', { t: 1.2, dy: -.14 }],
-  ['Chase tail', 'while loading', 'chase', { t: .1 }],
-  ['Sit', 'rest 3 seconds', 'sit', { t: .5 }],
-  ['Sleep', 'rest 9 seconds', 'sleep', { t: 1, dy: -.12 }],
-];
-let coat = 'golden';
-try { coat = localStorage.getItem('dog-coat') || coat; } catch {}
-if (!DogCursor.coats[coat]) coat = 'golden';
-
-$('coats').innerHTML = Object.keys(DogCursor.coats).map(k => `<button data-k="${k}"><canvas width="80" height="80"></canvas>${DogCursor.coats[k].name}</button>`).join('');
-moves.innerHTML = LIST.map(([n, how, m]) => `<button data-m="${m}"><canvas width="160" height="160"></canvas><b>${n}</b><span>${how}</span></button>`).join('');
-const dog = DogCursor.start({ coat, toys: true, bottom: bar(), top: 70 });
-$('nogl').hidden = !!dog;
-
-function dress() {
-  LIST.forEach(([, , move, o], i) => DogCursor.portrait(moves.children[i].firstChild, { zoom: .86, move, coat, ...o }));
-  for (const b of $('coats').children) b.setAttribute('aria-pressed', b.dataset.k === coat);
-}
-for (const b of $('coats').children) DogCursor.portrait(b.firstChild, { coat: b.dataset.k, zoom: .95, yaw: .5, t: .3 });
-dress();
-$('coats').onclick = e => { const b = e.target.closest('button'); if (!b) return; coat = b.dataset.k; dog && dog.setCoat(coat); dress(); try { localStorage.setItem('dog-coat', coat); } catch {} };
-moves.onclick = e => { const b = e.target.closest('button'); b && dog && dog.trigger(b.dataset.m); };
+site.show(); site.downloads();
+// The real arrow stays visible, exactly as in the desktop app: the dog stands to its left.
+const small = innerWidth < 700, dog = DogCursor.start({ coat: site.store.get('dog-coat') || 'golden', hideCursor: false, offset: [-12, 12], side: 1, sound: false, scale: small ? 1.2 : 1.7 });
 if (dog) {
-  dog.on('state', s => { for (const b of moves.children) b.classList.toggle('on', b.dataset.m === s); });
-  for (const [id, f] of [['bones', 'setBones'], ['sound', 'setSound']]) $(id).onclick = e => { const v = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', v); dog[f](v); };
-  document.fonts && document.fonts.ready.then(() => dog.bounds(70, bar()));
+  const to = [innerWidth * (small ? .56 : .3), innerHeight * (small ? .9 : .84)];
+  let mine = true;
+  const stop = () => { mine = false; };
+  for (const e of ['pointermove', 'pointerdown', 'wheel']) addEventListener(e, stop, { once: true, passive: true });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { dog.moveTo(...to); dog.point(...to); }
+  else { // the dog trots in from the left
+    const t0 = performance.now(), from = [-160, to[1] - 10]; dog.moveTo(...from);
+    const walk = now => { if (!mine) return; const k = Math.min(1, (now - t0) / 1900), e = k * (2 - k); dog.point(from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e); if (k < 1) requestAnimationFrame(walk); };
+    requestAnimationFrame(walk);
+  }
+  const bark = () => dog.setBark(site.lang === 'vi' ? 'GÂU!' : 'WOOF!'); site.on(bark); bark();
 }
-window.dog = dog;
+// Once a file starts downloading, show how to install it.
+for (const a of document.querySelectorAll('[data-get]')) a.addEventListener('click', () => { if ('direct' in a.dataset) setTimeout(() => { location.href = 'install.html?started#' + a.dataset.get; }, 900); });
 }
 </script>
 </body>

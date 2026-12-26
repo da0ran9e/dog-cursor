@@ -2,7 +2,7 @@
 
 ![Cún con trỏ](preview.webp)
 
-Một chú cún chạy theo con trỏ chuột khắp màn hình. Mã nguồn mở. **[Chơi thử trên trình duyệt](https://da0ran9e.github.io/dog-cursor/)** · [English](README.md)
+Một chú cún chạy theo con trỏ chuột khắp màn hình. Mã nguồn mở. **[Chơi thử trên trình duyệt](https://da0ran9e.github.io/dog-cursor/demo.html)** · [English](README.md)
 
 > Ứng dụng đang thử nghiệm. Nó đã chạy thử trên một máy Windows 11 có một màn hình và trên máy Mac chip Apple, chưa chạy thử trên Linux.
 
@@ -49,7 +49,7 @@ Bản đóng gói chưa có chữ ký số, nên macOS Gatekeeper cũng sẽ c�
 
 ## Gắn vào trang web
 
-Chỉ cần file `app/dog-cursor.js`. Trang mẫu: `index.html`.
+Chỉ cần file `app/dog-cursor.js`. Trang mẫu: `demo.html`.
 
 ```html
 <script src="dog-cursor.js"></script>

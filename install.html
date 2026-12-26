@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Install Dog Cursor</title>
+<meta name="claude:search" content="Install guide for Dog Cursor, the desktop dog that follows the mouse. Short numbered steps for Windows and Mac, a drawing of the warning screen with the button to press, and how to change settings, quit or remove the app.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How to install Dog Cursor on Windows and Mac, step by step.">
+<link rel="icon" type="image/png" href="app/tray@2x.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+html{scroll-behavior:smooth}
+body{background:var(--cream)}
+header{background:linear-gradient(#9fdaf2,#d5efd9);padding:14px max(20px,50vw - 480px) 0;overflow:hidden}
+nav{display:flex;justify-content:space-between;align-items:center}
+nav a,nav button{min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:none}
+nav a{font-weight:800;font-size:22px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+h1{font-weight:800;font-size:clamp(34px,7vw,56px);line-height:1.02;margin:24px 0 12px;text-wrap:balance}
+.top p{margin:0 0 30px;max-width:32em}
+.top canvas{flex:none;width:clamp(120px,24vw,210px);aspect-ratio:1;margin-bottom:-14px}
+.lawn{height:26px;background:var(--grass)}
+section{padding:36px max(20px,50vw - 480px) 44px}
+#mac{background:#e6f1d6}
+h2{font-weight:800;font-size:32px;line-height:1.1;margin:0 0 18px}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 48px;align-items:start}
+ol{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;gap:16px}
+li{counter-increment:n;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start}
+li::before{content:counter(n);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--deep);color:var(--cream);font-weight:800;font-size:20px;line-height:1}
+li b{display:block;font-weight:600;font-size:19px;line-height:1.3;padding-top:6px}
+.get{display:inline-flex;align-items:center;min-height:48px;margin-top:8px;padding:0 22px;border-radius:16px;background:var(--deep);color:var(--cream);font-weight:600;text-decoration:none}
+.get:hover{background:#31573a}
+figure{margin:0}figcaption{font-size:15px;color:var(--soft);margin-top:10px}
+.win{background:#0a63b8;color:#fff;font:15px/1.4 "Segoe UI",system-ui,sans-serif;padding:22px 22px 18px;border-radius:4px;box-shadow:0 10px 26px #1f3a2538}
+.win strong{display:block;font-weight:400;font-size:23px;line-height:1.2;margin-bottom:12px}
+.win p{margin:0 0 8px}.win u{outline:3px solid #ffd45c;outline-offset:4px;border-radius:3px}
+.win div{display:flex;justify-content:flex-end;gap:8px;margin-top:26px}.win i{font-style:normal;border:2px solid #fff;padding:5px 16px}.win i:first-child{outline:3px solid #ffd45c;outline-offset:3px}
+.mac{background:#f4f4f2;color:#222;font:15px/1.4 system-ui,-apple-system,sans-serif;border-radius:12px;padding:18px 20px;box-shadow:0 10px 26px #1f3a2538}
+.mac strong{display:block;margin-bottom:10px}.mac div{background:#fff;border-radius:8px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between}.mac i{flex:none;font-style:normal;background:#e3e3e0;border-radius:6px;padding:4px 12px;outline:3px solid #f2b33d;outline-offset:2px}
+.use{background:var(--deep);color:var(--cream)}
+.use dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px;margin:0}.use dt{font-weight:800;font-size:20px;margin-bottom:4px}.use dd{margin:0}
+.use a:focus-visible{outline-color:var(--cream)}
+.back{margin:28px 0 0}
+#started{margin:0;padding:12px max(20px,50vw - 480px);background:#ffd45c;font-weight:600}
+@media(max-width:720px){.cols,.use dl{grid-template-columns:minmax(0,1fr)}h2{font-size:28px}}
+</style>
+</head>
+<body>
+<p id="started" role="status" hidden data-vi="Đang tải về. Trong lúc chờ, bạn xem các bước bên dưới nhé.">Your download has started. Here is what to do next.</p>
+<header>
+<nav><a href="./">Dog Cursor</a><button data-lang></button></nav>
+<div class="top"><div><h1 data-vi="Đón cún về máy">Bring the dog home</h1><p data-vi="Cài xong trong khoảng hai phút. Ứng dụng miễn phí và không cần tạo tài khoản.">It takes about two minutes. The app is free and needs no account.</p></div><canvas width="420" height="420" aria-hidden="true"></canvas></div>
+</header>
+<div class="lawn"></div>
+<section id="win"><h2>Windows 10, 11</h2><div class="cols">
+<ol>
+<li><div><b data-vi="Tải bộ cài">Download the installer</b><a class="get" data-get="win" href="https://github.com/da0ran9e/dog-cursor/releases" data-vi="Tải cho Windows">Get for Windows</a></div></li>
+<li><div><b data-vi="Mở file vừa tải">Open the file</b><span data-vi="File có đuôi .exe, thường nằm trong thư mục Tải xuống (Downloads).">Its name ends in .exe. It is usually in your Downloads folder.</span></div></li>
+<li><div><b data-vi="Nếu hiện bảng xanh, bấm More info rồi Run anyway">If a blue screen appears, choose More info, then Run anyway</b><span data-vi="Windows hỏi vậy vì ứng dụng còn mới và chưa có chữ ký số. Chỉ làm bước này với file tải từ trang này.">Windows asks because the app is new and not signed yet. Only do this for a file you got from this page.</span></div></li>
+<li><div><b data-vi="Cún xuất hiện cạnh con trỏ chuột">The dog appears next to your pointer</b><span data-vi="Ứng dụng tự cài và tự mở.">The app installs and opens by itself.</span></div></li>
+</ol>
+<figure><div class="win" aria-hidden="true"><strong>Windows protected your PC</strong><p>Microsoft Defender SmartScreen prevented an unrecognized app from starting.</p><p><u>More info</u></p><div><i>Run anyway</i><i>Don't run</i></div></div><figcaption data-vi="Hình minh hoạ. Nút Run anyway chỉ hiện sau khi bấm More info.">Illustration. Run anyway only shows after you choose More info.</figcaption></figure>
+</div></section>
+<section id="mac"><h2 data-vi="Mac chip Apple (M1 trở lên)">Mac with Apple silicon (M1 or newer)</h2><div class="cols">
+<ol>
+<li><div><b data-vi="Tải bản cho Mac">Download the Mac version</b><a class="get" data-get="mac" href="https://github.com/da0ran9e/dog-cursor/releases" data-vi="Tải cho Mac">Get for Mac</a></div></li>
+<li><div><b data-vi="Giải nén rồi mở file .dmg">Unzip it and open the .dmg file</b><span data-vi="Kéo Dog Cursor vào thư mục Applications (Ứng dụng).">Drag Dog Cursor into Applications.</span></div></li>
+<li><div><b data-vi="Mở Dog Cursor, macOS sẽ chặn lần đầu">Open Dog Cursor. macOS blocks it the first time</b><span data-vi="Vào Cài đặt hệ thống > Quyền riêng tư & Bảo mật, kéo xuống và bấm Vẫn mở. Lý do là ứng dụng chưa được Apple xác nhận.">Go to System Settings > Privacy & Security, scroll down and choose Open Anyway. This happens because Apple has not notarized the app.</span></div></li>
+<li><div><b data-vi="Tìm biểu tượng cún trên thanh menu">Find the dog in the menu bar</b><span data-vi="Không thấy thì mở lại Dog Cursor, bảng điều khiển sẽ hiện ra.">If you cannot see it, open Dog Cursor again and its panel appears.</span></div></li>
+</ol>
+<figure><div class="mac" aria-hidden="true"><strong data-vi="Bảo mật">Security</strong><div><span data-vi="“Dog Cursor” đã bị chặn để bảo vệ máy Mac của bạn.">“Dog Cursor” was blocked to protect your Mac.</span><i data-vi="Vẫn mở">Open Anyway</i></div></div><figcaption data-vi="Hình minh hoạ. Mac chip Intel chưa có bản tải về.">Illustration. There is no download for Intel Macs yet.</figcaption></figure>
+</div></section>
+<section class="use"><h2 data-vi="Sau khi cài">After installing</h2>
+<dl><div><dt data-vi="Đổi cún, cỡ, tiếng">Change the dog, size or sound</dt><dd data-vi="Bấm biểu tượng Dog Cursor ở gần đồng hồ. Trên Windows, có thể phải bấm dấu ^ trước.">Click the Dog Cursor icon near the clock. On Windows you may need to click ^ first.</dd></div>
+<div><dt data-vi="Cho cún nghỉ">Let the dog rest</dt><dd data-vi="Cũng ở biểu tượng đó, bạn có thể ẩn cún hoặc thoát ứng dụng.">The same icon lets you hide the dog or quit the app.</dd></div>
+<div><dt data-vi="Gỡ khỏi máy">Remove the app</dt><dd data-vi="Windows: vào Cài đặt > Ứng dụng. Mac: chọn Gỡ khỏi máy trong bảng điều khiển.">Windows: Settings > Apps. Mac: choose Remove in the panel.</dd></div></dl>
+<p class="back"><a href="demo.html" data-vi="Chưa muốn cài? Chơi thử trên web">Not ready to install? Play the demo</a></p>
+</section>
+<script src="site.js"></script><script src="app/dog-cursor.js"></script>
+<script>
+{
+site.show(); site.downloads();
+document.getElementById('started').hidden = !new URLSearchParams(location.search).has('started');
+DogCursor.portrait(document.querySelector('.top canvas'), { coat: site.store.get('dog-coat') || 'golden', move: 'sit', t: .6, zoom: 1.25, dy: .02 });
+}
+</script>
+</body>
+</html>
