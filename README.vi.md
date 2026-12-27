@@ -8,9 +8,11 @@ Một chú cún chạy theo con trỏ chuột khắp màn hình. Mã nguồn m�
 
 ## Tải về
 
-**Windows 10 hoặc 11 (64-bit):** tải file `.exe` mới nhất ở [trang phát hành](https://github.com/da0ran9e/dog-cursor/releases) rồi bấm đúp. Ứng dụng chỉ cài cho tài khoản của bạn.
+**Windows 10 hoặc 11 (64-bit):** [cài từ Microsoft Store](https://apps.microsoft.com/detail/9MZBF8SLL59M?cid=github). Miễn phí, không hiện cảnh báo và tự cập nhật.
 
-Bộ cài chưa có chữ ký số (xem [chính sách ký](CODE_SIGNING.md)), nên Windows có thể hiện màn hình xanh "Windows protected your PC". Bấm **More info**, rồi **Run anyway**. Trang phát hành có mã SHA-256 để bạn đối chiếu file đã tải.
+Bạn cũng có thể dùng bộ cài: tải file `.exe` mới nhất ở [trang phát hành](https://github.com/da0ran9e/dog-cursor/releases) rồi bấm đúp. Ứng dụng chỉ cài cho tài khoản của bạn.
+
+Bộ cài này chưa có chữ ký số (xem [chính sách ký](CODE_SIGNING.md)), nên Windows có thể hiện màn hình xanh "Windows protected your PC". Bấm **More info**, rồi **Run anyway**. Trang phát hành có mã SHA-256 để bạn đối chiếu file đã tải.
 
 Muốn đổi cài đặt hoặc thoát, bấm **^** ở góc phải thanh taskbar rồi bấm biểu tượng cún. Muốn gỡ thì vào Settings > Apps của Windows.
 

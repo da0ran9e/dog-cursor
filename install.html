@@ -5,6 +5,13 @@
 <title>Install Dog Cursor</title>
 <meta name="claude:search" content="Install guide for Dog Cursor, the desktop dog that follows the mouse. Short numbered steps for Windows and Mac, a drawing of the warning screen with the button to press, and how to change settings, quit or remove the app.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:title" content="Install Dog Cursor">
+<meta property="og:description" content="How to install Dog Cursor on Windows and Mac, step by step.">
+<meta property="og:image" content="https://da0ran9e.github.io/dog-cursor/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A small golden puppy running after a mouse pointer in a garden, with the name Dog Cursor">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="How to install Dog Cursor on Windows and Mac, step by step.">
 <link rel="icon" type="image/png" href="app/tray@2x.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
@@ -24,6 +31,7 @@ h1{font-weight:800;font-size:clamp(34px,7vw,56px);line-height:1.02;margin:24px 0
 section{padding:36px max(20px,50vw - 480px) 44px}
 #mac{background:#e6f1d6}
 h2{font-weight:800;font-size:32px;line-height:1.1;margin:0 0 18px}
+.easy{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin:0 0 32px;font-size:19px}.easy .get{margin:0}h3{font-weight:800;font-size:22px;margin:0 0 16px}
 .cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px 48px;align-items:start}
 ol{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;gap:16px}
 li{counter-increment:n;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start}
@@ -53,9 +61,11 @@ figure{margin:0}figcaption{font-size:15px;color:var(--soft);margin-top:10px}
 <div class="top"><div><h1 data-vi="Đón cún về máy">Bring the dog home</h1><p data-vi="Cài xong trong khoảng hai phút. Ứng dụng miễn phí và không cần tạo tài khoản.">It takes about two minutes. The app is free and needs no account.</p></div><canvas width="420" height="420" aria-hidden="true"></canvas></div>
 </header>
 <div class="lawn"></div>
-<section id="win"><h2>Windows 10, 11</h2><div class="cols">
+<section id="win"><h2>Windows 10, 11</h2>
+<p class="easy"><span data-vi="Dễ nhất là cài từ Microsoft Store: không hiện cảnh báo và tự cập nhật.">The easiest way is Microsoft Store: no warning screen, and it updates itself.</span> <a class="get" href="https://apps.microsoft.com/detail/9MZBF8SLL59M?cid=install-guide" data-vi="Mở Microsoft Store">Open Microsoft Store</a></p>
+<h3 data-vi="Hoặc dùng file cài">Or use the installer</h3><div class="cols">
 <ol>
-<li><div><b data-vi="Tải bộ cài">Download the installer</b><a class="get" data-get="win" href="https://github.com/da0ran9e/dog-cursor/releases" data-vi="Tải cho Windows">Get for Windows</a></div></li>
+<li><div><b data-vi="Tải bộ cài">Download the installer</b><a class="get" data-get="win" href="https://github.com/da0ran9e/dog-cursor/releases" data-vi="Tải file cài">Download the .exe</a></div></li>
 <li><div><b data-vi="Mở file vừa tải">Open the file</b><span data-vi="File có đuôi .exe, thường nằm trong thư mục Tải xuống (Downloads).">Its name ends in .exe. It is usually in your Downloads folder.</span></div></li>
 <li><div><b data-vi="Nếu hiện bảng xanh, bấm More info rồi Run anyway">If a blue screen appears, choose More info, then Run anyway</b><span data-vi="Windows hỏi vậy vì ứng dụng còn mới và chưa có chữ ký số. Chỉ làm bước này với file tải từ trang này.">Windows asks because the app is new and not signed yet. Only do this for a file you got from this page.</span></div></li>
 <li><div><b data-vi="Cún xuất hiện cạnh con trỏ chuột">The dog appears next to your pointer</b><span data-vi="Ứng dụng tự cài và tự mở.">The app installs and opens by itself.</span></div></li>
