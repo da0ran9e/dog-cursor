@@ -8,9 +8,11 @@ A little dog that follows your mouse pointer around the screen. **[Try it in you
 
 ## Download
 
-**Windows 10 or 11 (64-bit):** get the newest `.exe` from the [releases page](https://github.com/da0ran9e/dog-cursor/releases) and double-click it. It installs for your account only.
+**Windows 10 or 11 (64-bit):** [get it from Microsoft Store](https://apps.microsoft.com/detail/9MZBF8SLL59M?cid=github). It is free, shows no warning screen and updates itself.
 
-The installer is not code-signed yet (see the [code signing policy](CODE_SIGNING.md)), so Windows may show a blue "Windows protected your PC" screen. Choose **More info**, then **Run anyway**. The release page lists the file's SHA-256 so you can check your download.
+You can also use the installer: get the newest `.exe` from the [releases page](https://github.com/da0ran9e/dog-cursor/releases) and double-click it. It installs for your account only.
+
+This installer is not code-signed yet (see the [code signing policy](CODE_SIGNING.md)), so Windows may show a blue "Windows protected your PC" screen. Choose **More info**, then **Run anyway**. The release page lists the file's SHA-256 so you can check your download.
 
 To change settings or quit, click **^** at the right end of the taskbar, then the dog icon. To remove the app, use Windows Settings > Apps.
 
