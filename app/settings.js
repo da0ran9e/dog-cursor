@@ -4,13 +4,14 @@ const fs = require('node:fs');
 
 const CHOICES = {
   language: ['en', 'vi'],
-  coat: ['golden', 'black', 'spotted'],
+  coat: ['golden', 'black', 'spotted', 'goose', 'parrot', 'blueparrot'], // the first three are dogs
   size: [0.8, 1.12, 1.6],
   sound: [true, false],
   ball: [true, false],
   clicks: [true, false],
+  remind: [0, 30, 60], // minutes between break reminders, 0 is off
 };
-const defaults = () => ({ language: 'en', coat: 'golden', size: 1.12, sound: false, ball: false, clicks: true });
+const defaults = () => ({ language: 'en', coat: 'golden', size: 1.12, sound: false, ball: false, clicks: true, remind: 0 });
 
 function clean(raw) {
   const out = defaults();

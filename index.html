@@ -5,9 +5,9 @@
 <title>Dog Cursor</title>
 <meta name="claude:search" content="Title page of Dog Cursor, a free desktop pet: a small dog that follows the mouse pointer. A sunny garden with a dog house, a live dog, and buttons for the demo, the Windows and Mac downloads, Microsoft Store and the install guide.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A little dog that follows your mouse while you work. Free for Windows and Mac.">
+<meta name="description" content="A little dog, goose or parrot that follows your mouse while you work. Free for Windows and Mac.">
 <meta property="og:title" content="Dog Cursor">
-<meta property="og:description" content="A little dog that follows your mouse while you work. Free for Windows and Mac.">
+<meta property="og:description" content="A little dog, goose or parrot that follows your mouse while you work. Free for Windows and Mac.">
 <meta property="og:image" content="https://da0ran9e.github.io/dog-cursor/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -83,7 +83,7 @@ footer>a:first-child{padding:12px 0;font-weight:600;color:#17301d}
 <nav><a href="privacy.html" data-vi="Quyền riêng tư">Privacy</a><a href="https://github.com/da0ran9e/dog-cursor">GitHub</a><button data-lang></button></nav>
 <main>
 <h1>Dog Cursor</h1>
-<p data-vi="Chú cún nhỏ chạy theo con trỏ chuột trong lúc bạn làm việc.">A little dog that follows your mouse while you work.</p>
+<p data-vi="Cún, ngỗng hoặc vẹt nhỏ chạy theo con trỏ chuột trong lúc bạn làm việc.">A little dog, goose or parrot that follows your mouse while you work.</p>
 <div class="menu">
 <a class="wide play" href="demo.html" data-vi="Chơi thử">Play the demo</a>
 <a class="store" href="https://apps.microsoft.com/detail/9MZBF8SLL59M?cid=website"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 3.500 9 2.300v7.200H1zM10 2.200 19 1v8.500h-9zM1 10.500h8v7.200L1 16.500zM10 10.500h9V19l-9-1.200z"/></svg><span>Microsoft Store</span></a>
@@ -99,7 +99,8 @@ footer>a:first-child{padding:12px 0;font-weight:600;color:#17301d}
 {
 site.show(); site.downloads();
 // The real arrow stays visible, exactly as in the desktop app: the dog stands to its left.
-const small = innerWidth < 700, dog = DogCursor.start({ coat: site.store.get('dog-coat') || 'golden', hideCursor: false, offset: [-12, 12], side: 1, sound: false, scale: small ? 1.2 : 1.7 });
+const saved = site.store.get('dog-coat'), coat = DogCursor.coats[saved] ? saved : 'golden';
+const small = innerWidth < 700, dog = DogCursor.start({ coat, hideCursor: false, offset: [-12, 12], side: 1, sound: false, scale: small ? 1.2 : 1.7 });
 if (dog) {
   const to = [innerWidth * (small ? .56 : .3), innerHeight * (small ? .9 : .84)];
   let mine = true;
@@ -111,7 +112,7 @@ if (dog) {
     const walk = now => { if (!mine) return; const k = Math.min(1, (now - t0) / 1900), e = k * (2 - k); dog.point(from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e); if (k < 1) requestAnimationFrame(walk); };
     requestAnimationFrame(walk);
   }
-  const bark = () => dog.setBark(site.lang === 'vi' ? 'GÂU!' : 'WOOF!'); site.on(bark); bark();
+  const bark = () => dog.setBark(site.voice(coat)); site.on(bark); bark();
 }
 // Once a file starts downloading, show how to install it.
 for (const a of document.querySelectorAll('[data-get]')) a.addEventListener('click', () => { if ('direct' in a.dataset) setTimeout(() => { location.href = 'install.html?started#' + a.dataset.get; }, 900); });

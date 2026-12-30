@@ -1,8 +1,8 @@
 {
   "name": "dog-cursor",
   "productName": "Dog Cursor",
-  "version": "1.0.0",
-  "description": "A little dog that follows your mouse pointer around the screen",
+  "version": "1.1.0",
+  "description": "A little dog, goose or parrot that follows your mouse pointer around the screen",
   "license": "MIT",
   "author": "da0ran9e",
   "private": true,

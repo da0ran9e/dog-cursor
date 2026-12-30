@@ -1,19 +1,21 @@
 'use strict';
 const { app, BrowserWindow, Menu, Tray, ipcMain, screen, nativeImage, powerMonitor, systemPreferences, dialog, shell } = require('electron');
 const fs = require('node:fs'), path = require('node:path');
-const settings = require('./settings');
+const settings = require('./settings'), breaks = require('./breaks')();
 
 const MAC = process.platform === 'darwin', WIN = process.platform === 'win32';
 const SUPPORT = 'https://da0ran9e.github.io/dog-cursor/support.html';
 const PANEL = MAC || WIN; // Linux trays report neither clicks nor their position, so Linux keeps a plain menu
 const STORE = !!process.windowsStore; // installed from the Microsoft Store
 const TEXT = {
-  vi: { coat: 'Màu lông', golden: 'Vàng', black: 'Mực', spotted: 'Đốm', size: 'Cỡ', s: ['Nhỏ', 'Vừa', 'To'], sound: 'Tiếng', ball: 'Thả bóng',
-    clicks: 'Phản ứng khi bấm và cuộn chuột', login: 'Mở cùng máy tính', choose: 'Mở Cài đặt', hide: 'Cho cún đi vắng', show: 'Gọi cún về', quit: 'Thoát', name: 'Cún con trỏ', bark: 'GÂU!',
+  vi: { coat: 'Thú cưng', golden: 'Cún Vàng', black: 'Cún Mực', spotted: 'Cún Đốm', goose: 'Ngỗng', parrot: 'Vẹt đỏ', blueparrot: 'Vẹt xanh', size: 'Cỡ', s: ['Nhỏ', 'Vừa', 'To'], sound: 'Tiếng', ball: 'Thả bóng',
+    clicks: 'Phản ứng khi bấm và cuộn chuột', login: 'Mở cùng máy tính', choose: 'Mở Cài đặt', hide: 'Cho thú cưng đi vắng', show: 'Gọi thú cưng về', quit: 'Thoát', name: 'Cún con trỏ', bark: { dog: 'GÂU!', goose: 'QUÁC!', parrot: 'CHÀO!' },
+    remind: 'Nhắc nghỉ', r: ['Tắt', '30 phút', '60 phút'], stretch: 'Đứng dậy vươn vai nào!',
     lang: 'Ngôn ngữ', treat: 'Mời cún cục xương',
     remove: 'Gỡ khỏi máy…', removeAsk: 'Thoát và chuyển Dog Cursor vào Thùng rác?', removeYes: 'Gỡ', cancel: 'Huỷ', removeFail: 'macOS không cho chuyển Dog Cursor vào Thùng rác. Ứng dụng sẽ thoát, sau đó bạn kéo nó từ Applications vào Thùng rác.' },
-  en: { coat: 'Coat', golden: 'Golden', black: 'Black', spotted: 'Spotted', size: 'Size', s: ['Small', 'Medium', 'Large'], sound: 'Sound', ball: 'Ball',
-    clicks: 'React to clicks and scrolling', login: 'Open at login', choose: 'Open Settings', hide: 'Hide the dog', show: 'Bring the dog back', quit: 'Quit', name: 'Dog Cursor', bark: 'WOOF!',
+  en: { coat: 'Pet', golden: 'Golden dog', black: 'Black dog', spotted: 'Spotted dog', goose: 'Goose', parrot: 'Red parrot', blueparrot: 'Blue parrot', size: 'Size', s: ['Small', 'Medium', 'Large'], sound: 'Sound', ball: 'Ball',
+    clicks: 'React to clicks and scrolling', login: 'Open at login', choose: 'Open Settings', hide: 'Hide the pet', show: 'Bring the pet back', quit: 'Quit', name: 'Dog Cursor', bark: { dog: 'WOOF!', goose: 'HONK!', parrot: 'HELLO!' },
+    remind: 'Break reminder', r: ['Off', '30 min', '60 min'], stretch: 'Time to stretch!',
     lang: 'Language', treat: 'Give the dog a bone',
     remove: 'Remove…', removeAsk: 'Quit Dog Cursor and move it to the Trash?', removeYes: 'Remove', cancel: 'Cancel', removeFail: 'macOS did not allow moving Dog Cursor to the Trash. It will quit now. Then drag it from Applications to the Trash.' },
 };
@@ -21,6 +23,7 @@ const TEXT = {
 let win = null, panel = null, panelHidden = 0, tray = null, items = null, timer = null, display = null, hook = null, t = TEXT.en;
 let cfg = null, file = '', hidden = false, asleep = false, ready = false, last = { x: NaN, y: NaN };
 
+const config = () => ({ ...cfg, bark: t.bark[{ goose: 'goose', parrot: 'parrot', blueparrot: 'parrot' }[cfg.coat] || 'dog'] });
 const send = (...a) => { if (ready && win && !win.isDestroyed()) win.webContents.send('dog', ...a); };
 
 /* A transparent window over the display the mouse is on. Every click passes through it. */
@@ -43,7 +46,7 @@ function createWindow() {
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', e => e.preventDefault());
-  win.webContents.on('did-finish-load', () => { ready = true; send('config', { ...cfg, bark: t.bark }); refresh(); });
+  win.webContents.on('did-finish-load', () => { ready = true; send('config', config()); refresh(); });
   win.webContents.on('render-process-gone', () => { ready = false; if (!win.isDestroyed()) win.reload(); });
   win.loadFile(path.join(__dirname, 'overlay.html'));
 }
@@ -67,6 +70,13 @@ function refresh() {
   listen(on && cfg.clicks);
 }
 
+/* The pet speaks up when it is time for a break. A hidden pet stays quiet. */
+function checkBreak() {
+  if (!cfg.remind) return;
+  const idle = asleep ? Infinity : powerMonitor.getSystemIdleTime(); // seconds since any input, nothing more
+  if (breaks.tick(0.5, idle, cfg.remind) && !hidden) send('remind', t.stretch);
+}
+
 /* Notice clicks and scrolling system-wide. macOS: read counters. Windows: raw mouse input. Linux: a hook, subscribed to mouse events only. */
 function listen(on) {
   if (!on) { if (hook) hook.stop(); hook = null; return; }
@@ -88,7 +98,8 @@ function set(key, value) {
   cfg[key] = value;
   t = TEXT[cfg.language]; tray.setToolTip(t.name);
   try { settings.save(file, cfg); } catch (e) { console.warn('Cannot save settings:', e.message); }
-  if (key === 'clicks') refresh(); else send('config', { ...cfg, bark: t.bark });
+  if (key === 'remind') breaks.reset();
+  if (key === 'clicks') refresh(); else send('config', config());
   menu();
 }
 function menu() {
@@ -101,6 +112,7 @@ function menu() {
     { label: t.coat, submenu: radio('coat', coat, coat.map(k => t[k])) },
     { label: t.size, submenu: radio('size', size, t.s) },
     check('sound'), check('ball'), check('clicks'),
+    { label: t.remind, submenu: radio('remind', settings.CHOICES.remind, t.r) },
     ...(STORE ? [{ label: `${t.login}…`, click: loginSettings }] : canLogin() ? [{ label: t.login, type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
       click: i => app.setLoginItemSettings({ openAtLogin: i.checked }) }] : []),
     { label: 'Language / Ngôn ngữ', submenu: radio('language', settings.CHOICES.language, ['English', 'Tiếng Việt']) },
@@ -193,6 +205,7 @@ else app.whenReady().then(() => {
     ipcMain.on('panel', onPanel);
   }
   menu(); createWindow();
+  setInterval(checkBreak, 30000).unref();
   app.on('second-instance', openedAgain);
   setTimeout(() => app.on('activate', openedAgain), 3000); // macOS also sends this while the app starts
   if (first) { settings.save(file, cfg); openPanel(); }

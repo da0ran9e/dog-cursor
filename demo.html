@@ -58,10 +58,10 @@ h1{margin:0;margin-right:auto;font-weight:800;font-size:34px;line-height:1.05;po
 <canvas id="yard" aria-hidden="true"></canvas>
 <header>
 <h1><a href="./">Dog Cursor</a></h1>
-<div class="set" id="coats" role="group" aria-label="Coat"></div>
+<div class="set" id="coats" role="group" aria-label="Pet"></div>
 <div class="set"><button id="bones" aria-pressed="false" data-vi="Khung xương">Skeleton</button><button id="sound" aria-pressed="true" data-vi="Tiếng">Sound</button><button data-lang></button></div>
 </header>
-<main id="moves" aria-label="What the dog can do"></main>
+<main id="moves" aria-label="What your pet can do"></main>
 <svg id="bowl" viewBox="0 0 132 84" aria-hidden="true"><ellipse cx="66" cy="70" rx="64" ry="13" fill="#23402a" opacity=".22"/><g class="rim"><path d="M14 34h104l12 32q-64 20-128 0z" fill="#d8573f"/><path d="M96 34h22l12 32q-18 6-34 8z" fill="#b8432f"/><ellipse cx="66" cy="34" rx="53" ry="15" fill="#e8705a"/><ellipse cx="66" cy="35" rx="45" ry="11" fill="#7d2c20"/><path d="M52 61a5 5 0 0 1-3-8 5 5 0 0 1 8-1h18a5 5 0 0 1 8 1 5 5 0 0 1-3 8 5 5 0 0 1-6-1H58a5 5 0 0 1-6 1z" fill="#fff6e2"/></g></svg>
 <svg id="lip" viewBox="0 0 132 84" aria-hidden="true"><path d="M14 36q52 26 104 0l12 30q-64 20-128 0z" fill="#d8573f"/><path d="M96 45q14-3 22-9l12 30q-18 6-34 8z" fill="#b8432f"/><path d="M52 63a5 5 0 0 1-3-8 5 5 0 0 1 8-1h18a5 5 0 0 1 8 1 5 5 0 0 1-3 8 5 5 0 0 1-6-1H58a5 5 0 0 1-6 1z" fill="#fff6e2"/></svg>
 <div id="ask" role="status"><p></p><div><button id="later"></button><a id="kofi" target="_blank" rel="noopener"></a></div></div>
@@ -99,7 +99,11 @@ const LIST = [ // English and Vietnamese name, mouse gesture, move, thumbnail po
   [['Sit', 'rest 3 seconds'], ['Ngồi', 'để yên 3 giây'], 'sit', { t: .5 }],
   [['Sleep', 'rest 9 seconds'], ['Ngủ', 'để yên 9 giây'], 'sleep', { t: 1, dy: -.12 }],
 ];
-const COAT = { golden: 'Vàng', black: 'Mực', spotted: 'Đốm' };
+const OWN = { // moves that go by another name for the birds
+  goose: { nudge: ['Peck', 'Mổ'], bark: ['Honk', 'Kêu quác'], jump: ['Flutter', 'Vỗ cánh'], dig: ['Graze', 'Gặm cỏ'], shake: ['Ruffle', 'Xù lông'], chase: ['Spin', 'Xoay vòng'] },
+  parrot: { nudge: ['Peck', 'Mổ'], bark: ['Talk', 'Nói'], jump: ['Flutter', 'Vỗ cánh'], dig: ['Dance', 'Nhảy múa'], shake: ['Ruffle', 'Xù lông'], chase: ['Spin', 'Xoay vòng'] },
+};
+const COAT = { golden: 'Vàng', black: 'Mực', spotted: 'Đốm', goose: 'Ngỗng', parrot: 'Vẹt đỏ', blueparrot: 'Vẹt xanh' };
 let coat = 'golden';
 try { coat = localStorage.getItem('dog-coat') || coat; } catch {}
 if (!DogCursor.coats[coat]) coat = 'golden';
@@ -110,12 +114,14 @@ const dog = DogCursor.start({ coat, toys: true, bottom: bar(), top: 70 });
 $('nogl').hidden = !!dog;
 
 function dress() {
+  const own = OWN[DogCursor.coats[coat].pet] || {};
+  LIST.forEach(([en, vi, move], i) => { const b = moves.children[i].querySelector('b'); [b.dataset.en, b.dataset.vi] = own[move] || [en[0], vi[0]]; b.textContent = b.dataset[site.lang]; });
   LIST.forEach(([, , move, o], i) => DogCursor.portrait(moves.children[i].firstChild, { zoom: .86, move, coat, ...o }));
   for (const b of $('coats').children) b.setAttribute('aria-pressed', b.dataset.k === coat);
 }
 for (const b of $('coats').children) DogCursor.portrait(b.firstChild, { coat: b.dataset.k, zoom: .95, yaw: .5, t: .3 });
 dress();
-$('coats').onclick = e => { const b = e.target.closest('button'); if (!b) return; coat = b.dataset.k; dog && dog.setCoat(coat); dress(); try { localStorage.setItem('dog-coat', coat); } catch {} };
+$('coats').onclick = e => { const b = e.target.closest('button'); if (!b) return; coat = b.dataset.k; if (dog) { dog.setCoat(coat); dog.setBark(site.voice(coat)); } dress(); try { localStorage.setItem('dog-coat', coat); } catch {} };
 moves.onclick = e => { const b = e.target.closest('button'); b && dog && dog.trigger(b.dataset.m); };
 if (dog) {
   dog.on('state', s => { for (const b of moves.children) b.classList.toggle('on', b.dataset.m === s); });
@@ -134,7 +140,7 @@ let said = 'hi', quiet = false, eating = false;
 const bone = () => dog && dog.toys.find(t => t.kind === 'bone');
 function words() {
   const t = ASK[site.lang]; ask.firstChild.textContent = t[said]; $('later').textContent = t.later; $('kofi').textContent = t.go; $('kofi').href = site.KOFI;
-  if (dog) dog.setBark(site.lang === 'vi' ? 'GÂU!' : 'WOOF!');
+  if (dog) dog.setBark(site.voice(coat));
 }
 function place() {
   at.x = innerWidth - Math.max(84, innerWidth * .12); at.y = innerHeight - bar() - 74;

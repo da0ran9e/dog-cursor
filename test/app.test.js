@@ -11,7 +11,7 @@ test('broken or unknown settings fall back to defaults', () => {
   assert.equal(settings.load(f).coat, 'golden');
   fs.writeFileSync(f, '{broken'); assert.equal(settings.load(f).clicks, true);
   fs.writeFileSync(f, '{"coat":"green","size":99,"ball":true,"x":1}');
-  assert.deepEqual(settings.load(f), { language: 'en', coat: 'golden', size: 1.12, sound: false, ball: true, clicks: true });
+  assert.deepEqual(settings.load(f), { language: 'en', coat: 'golden', size: 1.12, sound: false, ball: true, clicks: true, remind: 0 });
 });
 
 test('window, pointer, display change, menu, language, clicks, lock screen', async () => {
@@ -28,11 +28,13 @@ test('window, pointer, display change, menu, language, clicks, lock screen', asy
     showInactive() { this.visible = true; } hide() { this.visible = false; } setBounds(b) { this.b = b; } on() {} isVisible() { return this.visible; } show() { this.visible = true; }
   }
   class Tray extends EventEmitter { setToolTip() {} setContextMenu(m) { items = m; } popUpContextMenu() {} getBounds() { return { x: 900, y: 0, width: 24, height: 24 }; } }
-  const power = new EventEmitter(), uIOhook = Object.assign(new EventEmitter(), { start() { this.on_ = true; }, stop() { this.on_ = false; } });
+  let idle = 0; const power = Object.assign(new EventEmitter(), { getSystemIdleTime: () => idle }), uIOhook = Object.assign(new EventEmitter(), { start() { this.on_ = true; }, stop() { this.on_ = false; } });
   const fake = { app, BrowserWindow, screen, Tray, powerMonitor: power, Menu: { buildFromTemplate: x => (items = x) }, nativeImage: { createFromPath: x => x }, shell: {}, systemPreferences: { getUserDefault: () => 0, setUserDefault() {} }, dialog: {}, ipcMain: ipc };
   const load = Module._load;
   Module._load = (n, ...r) => (n === 'electron' ? fake : n === 'uiohook-napi' ? { uIOhook } : n === './clicks-win' ? { start: (_w, emit) => { uIOhook.on('mousedown', () => emit('click', 2)); uIOhook.start(); return () => { uIOhook.removeAllListeners(); uIOhook.stop(); }; } } : n === 'koffi' ? { load: () => ({ func: () => (_s, type) => counts[type] || 0 }) } : load(n, ...r));
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  const real = setInterval; let every30s;
+  global.setInterval = (f, ms, ...r) => (ms === 30000 ? (every30s = f, { unref() {} }) : real(f, ms, ...r));
   try {
     require('../app/main.js'); await wait(5);
     assert.equal(win.through, true); assert.equal(win.o.focusable, false); assert.equal(win.o.webPreferences.sandbox, true);
@@ -42,14 +44,14 @@ test('window, pointer, display change, menu, language, clicks, lock screen', asy
     cursor = { x: 1300, y: 60 }; await wait(50);
     assert.deepEqual(sent.at(-1), ['moveTo', 300, 60]); assert.equal(win.b.x, 1000);
     const find = l => items.find(i => i.label === l);
-    find('Coat').submenu[1].click(); assert.equal(sent.at(-1)[1].coat, 'black');
+    find('Pet').submenu[1].click(); assert.equal(sent.at(-1)[1].coat, 'black');
     assert.equal(settings.load(path.join(dir, MAC ? 'preferences.json' : 'settings.json')).coat, 'black');
     if (MAC) { counts[3] = 1; await wait(50); } else uIOhook.emit('mousedown', { button: 2 });
     assert.deepEqual(sent.at(-1), ['click', 2]);
     assert.equal(uIOhook.listenerCount('keydown') + uIOhook.listenerCount('keyup') + uIOhook.listenerCount('input'), 0);
     power.emit('lock-screen'); assert.equal(win.visible, false); if (!MAC) assert.equal(uIOhook.on_, false);
     power.emit('unlock-screen'); assert.ok(win.visible); if (!MAC) assert.ok(uIOhook.on_);
-    find('Hide the dog').click(); assert.equal(win.visible, false); assert.ok(find('Bring the dog back'));
+    find('Hide the pet').click(); assert.equal(win.visible, false); assert.ok(find('Bring the pet back'));
     app.emit('second-instance');
     if (panel) { // opening the app again opens the panel
       const say = (...a) => ipc.emit('panel', { sender: panel.webContents }, ...a);
@@ -59,9 +61,15 @@ test('window, pointer, display change, menu, language, clicks, lock screen', asy
       say('close'); assert.equal(panel.visible, false);
       assert.equal(settings.load(path.join(dir, MAC ? 'preferences.json' : 'settings.json')).coat, 'spotted');
     }
-    assert.ok(win.visible); assert.ok(find('Hide the dog'));
-    find('Language / Ngôn ngữ').submenu[1].click(); assert.ok(find('Cho cún đi vắng'));
-  } finally { app.quit(); Module._load = load; }
+    assert.ok(win.visible); assert.ok(find('Hide the pet'));
+    find('Pet').submenu[3].click(); assert.equal(sent.at(-1)[1].coat, 'goose'); assert.equal(sent.at(-1)[1].bark, 'HONK!');
+    every30s(); assert.notEqual(sent.at(-1)[0], 'remind'); // off by default
+    find('Break reminder').submenu[1].click();
+    for (let i = 0; i < 59; i++) every30s(); assert.notEqual(sent.at(-1)[0], 'remind');
+    every30s(); assert.deepEqual(sent.at(-1), ['remind', 'Time to stretch!']);
+    const before = sent.length; for (let i = 0; i < 59; i++) every30s(); idle = 300; every30s(); idle = 0; every30s(); assert.equal(sent.length, before); // a break in between starts over
+    find('Language / Ngôn ngữ').submenu[1].click(); assert.ok(find('Cho thú cưng đi vắng')); assert.equal(sent.at(-1)[1].bark, 'QUÁC!');
+  } finally { app.quit(); Module._load = load; global.setInterval = real; }
 });
 
 test('macOS click counters turn into dog events', () => {
@@ -78,4 +86,11 @@ test('Windows raw mouse records turn into dog events', () => {
   assert.deepEqual(decode(rec(0x001)), [['click', 0]]); assert.deepEqual(decode(rec(0x004)), [['click', 2]]); assert.deepEqual(decode(rec(0x010)), [['click', 1]]);
   assert.deepEqual(decode(rec(0x400)), [['wheel']]); assert.deepEqual(decode(rec(0x002)), []); // releasing a button does nothing
   assert.deepEqual(decode(rec(0x001, 1)), []); // anything but a mouse is ignored
+});
+
+test('every pet in the settings can be drawn and has a name in both languages', () => {
+  const box = { console }; box.window = box; require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../app/dog-cursor.js'), 'utf8'), box);
+  assert.deepEqual(Object.keys(box.DogCursor.coats), settings.CHOICES.coat);
+  const main = fs.readFileSync(path.join(__dirname, '../app/main.js'), 'utf8');
+  for (const k of settings.CHOICES.coat) assert.equal(main.match(new RegExp(`\\b${k}: '[A-ZĐ][^A-Z]`, 'g')).length, 2, k);
 });

@@ -92,7 +92,7 @@ figure{margin:0}figcaption{font-size:15px;color:var(--soft);margin-top:10px}
 {
 site.show(); site.downloads();
 document.getElementById('started').hidden = !new URLSearchParams(location.search).has('started');
-DogCursor.portrait(document.querySelector('.top canvas'), { coat: site.store.get('dog-coat') || 'golden', move: 'sit', t: .6, zoom: 1.25, dy: .02 });
+DogCursor.portrait(document.querySelector('.top canvas'), { coat: DogCursor.coats[site.store.get('dog-coat')] ? site.store.get('dog-coat') : 'golden', move: 'sit', t: .6, zoom: 1.25, dy: .02 });
 }
 </script>
 </body>

@@ -22,9 +22,9 @@ function build(s) {
     const c = el('canvas', { width: 128, height: 128 });
     const b = el('button', { role: 'radio', onclick: () => panel.set('coat', k) }, c, el('span'));
     b.value_ = k; $('coat').append(b);
-    DogCursor.portrait(c, { coat: k, move: 'sit', t: 0.6, zoom: 1.35 });
+    DogCursor.portrait(c, { coat: k, move: 'sit', t: 0.6, zoom: k === 'goose' ? 1.2 : 1.35 });
   }
-  $('rows').append(segments('size', s.choices.size), ...['sound', 'ball', 'clicks'].map(toggle), ...(s.login === null ? [] : [s.login === 'system' ? loginLink() : toggle('login')]), segments('language', s.choices.language));
+  $('rows').append(segments('size', s.choices.size), ...['sound', 'ball', 'clicks'].map(toggle), segments('remind', s.choices.remind), ...(s.login === null ? [] : [s.login === 'system' ? loginLink() : toggle('login')]), segments('language', s.choices.language));
   for (const k of ['sound', 'ball', 'clicks', 'login', 'shown']) if ($(k)) $(k).onclick = e => panel.set(k, e.currentTarget.getAttribute('aria-checked') !== 'true');
   $('treat').onclick = () => panel.act('treat');
   $('quit').onclick = () => panel.act('quit'); $('remove').onclick = () => panel.act('remove');
@@ -41,13 +41,13 @@ panel.on(s => {
   $('name').textContent = t.name; $('version').textContent = s.version; $('quit').textContent = t.quit; $('remove').textContent = t.remove;
   $('treat').querySelector('span').textContent = t.treat;
   if ($('choose')) { $('choose').textContent = t.choose; $('login-label').textContent = t.login; }
-  pick('coat', s.cfg.coat, s.choices.coat.map(k => t[k])); pick('size', s.cfg.size, t.s); pick('language', s.cfg.language, ['EN', 'VI']);
+  pick('coat', s.cfg.coat, s.choices.coat.map(k => t[k])); pick('size', s.cfg.size, t.s); pick('remind', s.cfg.remind, t.r); pick('language', s.cfg.language, ['EN', 'VI']);
   for (const [k, v] of Object.entries({ sound: s.cfg.sound, ball: s.cfg.ball, clicks: s.cfg.clicks, login: s.login, shown: s.shown })) {
     if (!$(k)) continue;
     $(k).setAttribute('aria-checked', !!v);
     if ($(k + '-label')) $(k + '-label').textContent = t[k]; $(k).setAttribute('aria-label', k === 'shown' ? t.name : t[k]);
   }
-  for (const k of ['size', 'language']) { $(k + '-label').textContent = k === 'size' ? t.size : t.lang; $(k).setAttribute('aria-label', k === 'size' ? t.size : t.lang); }
+  for (const [k, v] of [['size', t.size], ['remind', t.remind], ['language', t.lang]]) { $(k + '-label').textContent = v; $(k).setAttribute('aria-label', v); }
   $('coat').setAttribute('aria-label', t.coat);
   panel.act('height', Math.ceil(document.querySelector('main').getBoundingClientRect().height));
 });
