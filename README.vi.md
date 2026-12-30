@@ -2,7 +2,7 @@
 
 ![Cún con trỏ](preview.webp)
 
-Một chú cún chạy theo con trỏ chuột khắp màn hình. Mã nguồn mở. **[Chơi thử trên trình duyệt](https://da0ran9e.github.io/dog-cursor/demo.html)** · [English](README.md)
+Một chú cún, ngỗng hoặc vẹt chạy theo con trỏ chuột khắp màn hình. Mã nguồn mở. **[Chơi thử trên trình duyệt](https://da0ran9e.github.io/dog-cursor/demo.html)** · [English](README.md)
 
 > Ứng dụng đang thử nghiệm. Nó đã chạy thử trên một máy Windows 11 có một màn hình và trên máy Mac chip Apple, chưa chạy thử trên Linux.
 
@@ -26,13 +26,18 @@ Bấm biểu tượng chân cún trên thanh menu (hình cún ở bản 0.2.0) �
 
 Di chuột thì cún đi, chạy hoặc phi theo. Lắc chuột vừa thì rũ lông, lắc thật mạnh thì chóng mặt ngã lăn. Để yên thì ngồi rồi ngủ. Khi bật "Phản ứng khi bấm và cuộn chuột", bấm trái thì cún hích mũi, bấm phải thì sủa, bấm con lăn thì nhảy, cuộn thì đào đất.
 
-Mọi cú bấm đi xuyên qua cún, nên không vướng việc đang làm. Bấm biểu tượng chân cún trên thanh menu (macOS) hoặc hình cún ở khay hệ thống (Windows) để bật tắt, chọn chú cún khác, chỉnh cỡ, tiếng, bóng, ngôn ngữ hoặc thoát. Nếu không thấy biểu tượng, hãy mở lại ứng dụng, bảng điều khiển sẽ hiện ra.
+**Ngỗng:** đi lạch bạch, chạy thì dang cánh, bấm phải thì kêu quác, cuộn chuột thì gặm cỏ. **Vẹt (đỏ hoặc xanh):** bạn di chuột chậm thì đi bộ, di nhanh thì bay, bấm phải thì chào, cuộn chuột thì nhảy múa. Lắc chuột thì cả hai xù lông.
+
+**Nhắc nghỉ:** chọn 30 hoặc 60 phút, thú cưng sẽ nhắc bạn đứng dậy vươn vai. Rời máy 5 phút được tính là đã nghỉ và đồng hồ đếm lại từ đầu. Mục này tắt sẵn.
+
+Mọi cú bấm đi xuyên qua thú cưng, nên không vướng việc đang làm. Bấm biểu tượng chân cún trên thanh menu (macOS) hoặc hình cún ở khay hệ thống (Windows) để bật tắt, chọn con khác, chỉnh cỡ, tiếng, bóng, nhắc nghỉ, ngôn ngữ hoặc thoát. Nếu không thấy biểu tượng, hãy mở lại ứng dụng, bảng điều khiển sẽ hiện ra.
 
 ## Quyền riêng tư
 
 - Ứng dụng không gửi gì ra mạng và không thu thập thông tin cá nhân.
 - Vị trí chuột chỉ dùng để vẽ cún, không lưu lại.
 - Để biết bạn bấm hay cuộn, trên Windows ứng dụng dùng raw input, chỉ đăng ký cho chuột. Trên macOS, ứng dụng đọc bộ đếm số lần bấm và cuộn chuột của hệ thống. Cả hai không thấy được bàn phím, không cần móc và không cần cấp quyền. Trên Linux, ứng dụng dùng thư viện `uiohook-napi`. Thư viện này móc vào cả chuột lẫn bàn phím, nhưng ứng dụng chỉ đăng ký sự kiện chuột. Tắt phản ứng thì tất cả dừng hẳn.
+- Nhắc nghỉ tắt sẵn. Khi bật, ứng dụng hỏi hệ thống đã bao nhiêu giây từ lần cuối bạn dùng chuột hoặc bàn phím, và chỉ biết con số đó.
 - "Mời cún cục xương" mở một trang web bằng trình duyệt. Không tính năng nào phụ thuộc vào việc đó.
 - Bản đầy đủ: [trang quyền riêng tư](https://da0ran9e.github.io/dog-cursor/privacy.html#vi).
 
@@ -62,7 +67,8 @@ Chỉ cần file `app/dog-cursor.js`. Trang mẫu: `demo.html`.
 
 | File | Việc |
 | --- | --- |
-| `app/dog-cursor.js` | Con cún: khung xương, shader, động tác, tiếng, bám chuột |
+| `app/dog-cursor.js` | Các con vật: khung xương, shader, động tác, tiếng, bám chuột |
+| `app/breaks.js` | Khi nào thì nhắc nghỉ |
 | `app/main.js` | Cửa sổ trong suốt, vị trí chuột, menu |
 | `app/overlay.*`, `app/preload.js` | Nối cửa sổ với con cún |
 | `app/settings.js` | Lưu cài đặt |

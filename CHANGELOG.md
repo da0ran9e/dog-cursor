@@ -2,6 +2,15 @@
 
 Versions follow [Semantic Versioning](https://semver.org): the last number changes for fixes, the middle one for new features. Each version has a `vX.Y.Z` tag and a page under [Releases](https://github.com/da0ran9e/dog-cursor/releases).
 
+## 1.1.0 - 2026-12-30
+
+New pets and a break reminder.
+
+- Goose: waddles, runs with its wings out, honks on a right click, grazes when you scroll and sleeps with its head on its back.
+- Red parrot and blue parrot: walk when the pointer is slow and fly when it is fast, say hello on a right click and dance when you scroll.
+- Break reminder: every 30 or 60 minutes your pet tells you to stretch. Five minutes away from the computer count as a break. Off by default.
+- The dogs look and move as before.
+
 ## 1.0.0 - 2026-12-26
 
 First version prepared for the Microsoft Store. 0.3.0 was skipped because the Store does not accept version numbers that start with 0. The macOS download is still 0.2.0.

@@ -2,7 +2,7 @@
 
 ![Dog Cursor](preview.webp)
 
-A little dog that follows your mouse pointer around the screen. **[Try it in your browser](https://da0ran9e.github.io/dog-cursor/demo.html)** · [Tiếng Việt](README.vi.md)
+A little dog, goose or parrot that follows your mouse pointer around the screen. **[Try it in your browser](https://da0ran9e.github.io/dog-cursor/demo.html)** · [Tiếng Việt](README.vi.md)
 
 > Dog Cursor is experimental. It has been tried on one Windows 11 machine with a single display and on Apple silicon Macs. It has not been run on Linux yet.
 
@@ -26,13 +26,18 @@ Click the paw in the menu bar (the dog in version 0.2.0) to change settings or q
 
 Move the mouse and the dog walks, trots or gallops after it. Wiggle the mouse and it shakes its fur. Shake hard and it falls over, dizzy. Leave it alone and it sits, then falls asleep. With "React to clicks and scrolling" on, it nudges on a left click, barks on a right click, jumps on a middle click and digs when you scroll.
 
-Clicks pass straight through the dog, so it never gets in the way. Click the paw in the menu bar (macOS) or the dog in the tray (Windows) to turn it on or off, pick another dog, change its size, sound, ball and language, or quit. If you cannot see the icon, open the app again and the panel appears.
+**Goose:** waddles, runs with its wings out, honks on a right click and grazes when you scroll. **Parrots (red or blue):** walk when you move slowly and fly when you move fast, say hello on a right click and dance when you scroll. Both ruffle their feathers when you wiggle the mouse.
+
+**Break reminder:** choose 30 or 60 minutes and your pet tells you when it is time to stretch. Five minutes away from the computer count as a break and start the clock again. It is off by default.
+
+Clicks pass straight through the pet, so it never gets in the way. Click the paw in the menu bar (macOS) or the dog in the tray (Windows) to turn it on or off, pick another pet, change its size, sound, ball, break reminder and language, or quit. If you cannot see the icon, open the app again and the panel appears.
 
 ## Privacy
 
 - The app sends nothing over the network and collects no personal information.
 - Pointer positions are used only to draw the dog and are not stored.
 - Click and scroll reactions on Windows use raw input, registered for the mouse only. On macOS the app reads the system's mouse click and scroll counters. Neither can see the keyboard, and neither needs a hook or a permission. On Linux they use `uiohook-napi`, which hooks both mouse and keyboard at system level; the app subscribes to mouse events only. Turning the reactions off stops all of this.
+- The break reminder, off by default, asks the system how many seconds have passed since the last mouse or keyboard input. It learns only that number.
 - "Give the dog a bone" opens a web page in your browser. Nothing in the app depends on it.
 - Full text: [privacy page](https://da0ran9e.github.io/dog-cursor/privacy.html).
 
@@ -58,13 +63,14 @@ You only need `app/dog-cursor.js`. See `demo.html` for a playground.
 <script>const dog = DogCursor.start({ coat: 'golden' });</script>
 ```
 
-Coats: `golden`, `black`, `spotted`. Call `dog.stop()` to remove it.
+Coats: `golden`, `black`, `spotted`, `goose`, `parrot`, `blueparrot`. `dog.setCoat(name)` switches while it runs. Call `dog.stop()` to remove it.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `app/dog-cursor.js` | The dog: skeleton, shader, moves, sound, pointer following |
+| `app/dog-cursor.js` | The pets: skeletons, shaders, moves, sound, pointer following |
+| `app/breaks.js` | When to remind about a break |
 | `app/clicks-win.js` | Raw mouse input on Windows |
 | `app/clicks-mac.js` | Click and scroll counters on macOS |
 | `app/main.js` | Transparent window, pointer position, panel and menu |

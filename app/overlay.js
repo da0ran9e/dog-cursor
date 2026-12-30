@@ -7,5 +7,5 @@ window.bridge.on((what, a, b) => {
     if (!dog) return;
     dog.setCoat(a.coat); dog.setBark(a.bark); dog.setScale(a.size); dog.setSound(a.sound);
     if (dog.ball !== a.ball) { dog.ball = a.ball; dog.setToys(a.ball && 'ball'); }
-  } else if (dog && ['point', 'moveTo', 'click', 'wheel', 'pause', 'resume'].includes(what)) dog[what](a, b);
+  } else if (dog && ['point', 'moveTo', 'click', 'wheel', 'remind', 'pause', 'resume'].includes(what)) dog[what](a, b);
 });
