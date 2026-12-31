@@ -28,6 +28,8 @@ Move the mouse and the dog walks, trots or gallops after it. Wiggle the mouse an
 
 **Goose:** waddles, runs with its wings out, honks on a right click and grazes when you scroll. **Parrots (red or blue):** walk when you move slowly and fly when you move fast, say hello on a right click and dance when you scroll. Both ruffle their feathers when you wiggle the mouse.
 
+**Cats (demo page only):** a ginger tabby, a calico, a Siamese, a British Shorthair, a Scottish Fold and a Persian. They are in `cats.js` and are not part of the app.
+
 **Break reminder:** choose 30 or 60 minutes and your pet tells you when it is time to stretch. Five minutes away from the computer count as a break and start the clock again. It is off by default.
 
 Clicks pass straight through the pet, so it never gets in the way. Click the paw in the menu bar (macOS) or the dog in the tray (Windows) to turn it on or off, pick another pet, change its size, sound, ball, break reminder and language, or quit. If you cannot see the icon, open the app again and the panel appears.

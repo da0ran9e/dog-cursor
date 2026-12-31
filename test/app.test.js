@@ -94,3 +94,13 @@ test('every pet in the settings can be drawn and has a name in both languages', 
   const main = fs.readFileSync(path.join(__dirname, '../app/main.js'), 'utf8');
   for (const k of settings.CHOICES.coat) assert.equal(main.match(new RegExp(`\\b${k}: '[A-ZĐ][^A-Z]`, 'g')).length, 2, k);
 });
+
+test('cats load on the demo page and stay out of the app', () => {
+  const box = { console }; box.window = box; const vm = require('node:vm'); vm.createContext(box);
+  const at = f => path.join(__dirname, '..', f), demo = fs.readFileSync(at('demo.html'), 'utf8');
+  for (const f of ['app/dog-cursor.js', 'cats.js']) vm.runInContext(fs.readFileSync(at(f), 'utf8'), box);
+  const cats = Object.keys(box.DogCursor.coats).filter(k => box.DogCursor.coats[k].pet === 'cat');
+  assert.equal(cats.length, 6);
+  for (const k of cats) { assert.ok(!settings.CHOICES.coat.includes(k)); assert.match(demo, new RegExp(`\\b${k}: 'Mèo`)); }
+  assert.ok(!fs.existsSync(at('app/cats.js')));
+});

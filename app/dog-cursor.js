@@ -447,7 +447,7 @@ void main(){
       const v3 = (n, a) => gl.uniform3fv(U(n), a);
       gl.useProgram(prog); gl.viewport(0, 0, size, size);
       v3('hc', sk.head); v3('hx', sk.ax[0]); v3('hy', sk.ax[1]); v3('hz', sk.ax[2]);
-      PETS[name].shape(v3, sk, p, yaw, coat);
+      PETS[name].shape(v3, sk, p, yaw, coat, (n, a) => gl.uniform4fv(U(n), a));
       gl.uniform4f(U('face'), p.eye, p.happy, p.dizzy, spin || 0);
       gl.uniform4f(U('look'), clamp(p.lookX, -1, 1), clamp(p.lookY, -1, 1), clamp(p.jaw, 0, 1), clamp(p.tongue, 0, 1));
       v3('cFur', rgb(coat.fur)); v3('cLight', rgb(coat.light)); v3('cEar', rgb(coat.ear)); v3('cLine', rgb(coat.line));
@@ -686,7 +686,7 @@ void main(){
     return { p, rate: 1 / (stride / duty) };
   };
 
-  const bird = (name, P, o) => Object.assign({ stand: P, keys: Object.keys(P), skeleton: birdSkeleton(SIZES[name]), shader: FRAG_BIRD, shape: birdShape(SIZES[name]), bones: birdBones,
+  const bird = (name, P, o) => Object.assign({ stand: P, keys: Object.keys(P), skeleton: birdSkeleton(SIZES[name]), shader: FRAG_BIRD, shape: birdShape(SIZES[name]), bones: birdBones, feathers: true,
     moves: birdMoves(P, name === 'goose'), length: LENGTH, gait: birdGait(P, name === 'goose'), act: ['hdY', 'hdZ', 'hdPitch'] }, o);
   const PETS = {
     dog: {
@@ -776,7 +776,10 @@ void main(){
       },
     };
     return {
-      play(n, pet) { n = S[pet + ' ' + n] ? pet + ' ' + n : n; if (S[n] && ready() && ac.state !== 'closed') S[n](ac.currentTime + 0.01); },
+      play(n, pet) { 
+        const own = (PETS[pet] && PETS[pet].sounds || {})[n], f = own ? t => own(t, { chirp, noise }) : S[pet + ' ' + n] || S[n];
+        if (f && ready() && ac.state !== 'closed') f(ac.currentTime + 0.01);
+      },
       set on(v) { on = v; }, get on() { return on; },
       close() { if (ac) ac.close(); },
     };
@@ -998,9 +1001,10 @@ void main(){
 
       // Particles
       const o = origin(), sk0 = () => pet.skeleton(p, yaw);
-      if (move === 'dig' && pet.scroll !== 'dirt' && Math.random() < dt * (pet.scroll === 'note' ? 5 : 16)) {
+      if (move === 'dig' && pet.scroll !== 'dirt' && Math.random() < dt * ({ note: 5, heart: 2.5 }[pet.scroll] || 16)) {
         const h = project(sk0().headPt(pet.mouth)), x = o.x + h.x * S, y = o.y + h.y * S;
         if (pet.scroll === 'note') spawn('note', x + (Math.random() - 0.5) * 30, y - 34 * S, (Math.random() - 0.5) * 50, -48, 1.3);
+        else if (pet.scroll === 'heart') spawn('heart', x + (Math.random() - 0.5) * 40, y - 30 * S, (Math.random() - 0.5) * 20, -36, 1.2);
         else spawn('grass', x, y, (Math.random() - 0.5) * 170, -110 - Math.random() * 90, 0.6);
         if (Math.random() < (pet.scroll === 'note' ? 0.8 : 0.35)) sound.play('dig', coat.pet);
       }
@@ -1012,8 +1016,8 @@ void main(){
         if (h && hypot(h.x - b[0], h.y - b[1]) < 26) { h.r = min(20, h.r + 0.5); h.t = 0; } else holes.push({ x: b[0], y: b[1], r: 6, t: 0 });
         if (Math.random() < 0.3) sound.play('dig', coat.pet);
       }
-      if (move === 'shake' && mt > 0.1 && mt < 1 && Math.random() < dt * (coat.pet ? 14 : 60)) {
-        const a = Math.random() * TAU; spawn(coat.pet ? 'feather' : 'drop', o.x + cos(a) * 42 * S, o.y - (32 - sin(a) * 34) * S, cos(a) * (coat.pet ? 60 : 170), sin(a) * 90 - 90, coat.pet ? 1.4 : 0.5);
+      if (move === 'shake' && mt > 0.1 && mt < 1 && Math.random() < dt * (pet.feathers ? 14 : 60)) {
+        const a = Math.random() * TAU; spawn(pet.feathers ? 'feather' : 'drop', o.x + cos(a) * 42 * S, o.y - (32 - sin(a) * 34) * S, cos(a) * (pet.feathers ? 60 : 170), sin(a) * 90 - 90, pet.feathers ? 1.4 : 0.5);
       }
       if (move === 'shake' && mt - dt < 1.1 && mt >= 1.1) for (let i = 0; i < 3; i++) spawn('heart', o.x + (i - 1) * 18, o.y - 62 * S, (i - 1) * 12, -34 - i * 6, 1.1);
       if (move === 'sleep' && mt > 0.6 && Math.floor(mt / 1.1) !== Math.floor((mt - dt) / 1.1)) spawn('zzz', o.x + 22 * S, o.y - 34 * S, 11, -20, 2.2);
@@ -1193,5 +1197,11 @@ void main(){
     return true;
   }
 
-  root.DogCursor = { start, portrait, coats: COATS, moves: Object.keys(MOVES) };
+  /* Add another kind of pet. make gets the building blocks used above and returns an entry like those in PETS. */
+  function addPet(name, coats, make) {
+    PETS[name] = make({ dog: PETS.dog, rotor, add, sub, unit, lerp3, V, clamp, mix, smooth, wag, blink, rgb, TAIL });
+    for (const k in coats) COATS[k] = Object.assign({ pet: name }, coats[k]);
+  }
+
+  root.DogCursor = { start, portrait, addPet, coats: COATS, moves: Object.keys(MOVES) };
 })(typeof window !== 'undefined' ? window : globalThis);
