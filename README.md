@@ -28,7 +28,7 @@ Move the mouse and the dog walks, trots or gallops after it. Wiggle the mouse an
 
 **Goose:** waddles, runs with its wings out, honks on a right click and grazes when you scroll. **Parrots (red or blue):** walk when you move slowly and fly when you move fast, say hello on a right click and dance when you scroll. Both ruffle their feathers when you wiggle the mouse.
 
-**Cats (coming soon, on the demo page now):** a black cat, a ginger tabby, a calico, a Siamese, a British Shorthair, a Scottish Fold and a Persian. They are in `cats.js` and are not part of the app yet.
+**Cats (coming soon, on the demo page now):** a black cat, a ginger tabby, a calico, a Siamese, a British Shorthair, a Scottish Fold and a Persian. They are in `black-cat.js` and `cats.js` and are not part of the app yet.
 
 **Break reminder:** choose 30 or 60 minutes and your pet tells you when it is time to stretch. Five minutes away from the computer count as a break and start the clock again. It is off by default.
 
@@ -86,4 +86,4 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Inspiration
 
-The idea comes from [Cat cursor](https://cat-cursor-xi.vercel.app/) by [@bitan_builds](https://x.com/bitan_builds). The code, artwork and sounds here were written from scratch. This project is not affiliated with Cat cursor.
+The idea comes from [Cat cursor](https://cat-cursor-xi.vercel.app/) by [@bitan_builds](https://x.com/bitan_builds). The code, artwork and sounds here were written from scratch. The black cat on the demo page follows the look of the cat there. This project is not affiliated with Cat cursor.
