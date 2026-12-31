@@ -73,7 +73,7 @@ h1{margin:0;margin-right:auto;font-weight:800;font-size:34px;line-height:1.05;po
 <div id="ask" role="status"><p></p><div><button id="later"></button><a id="kofi" target="_blank" rel="noopener"></a></div></div>
 <p id="webonly" hidden data-vi="Mèo: sắp ra mắt">Cats: coming soon</p>
 <p id="nogl" hidden>WebGL is off in this browser, so the dog cannot be drawn.</p>
-<script src="site.js"></script><script src="app/dog-cursor.js"></script><script src="cats.js"></script>
+<script src="site.js"></script><script src="app/dog-cursor.js"></script><script src="black-cat.js"></script><script src="cats.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -111,8 +111,9 @@ const OWN = { // moves that go by another name for the birds
   parrot: { nudge: ['Peck', 'Mổ'], bark: ['Talk', 'Nói'], jump: ['Flutter', 'Vỗ cánh'], dig: ['Dance', 'Nhảy múa'], shake: ['Ruffle', 'Xù lông'], chase: ['Spin', 'Xoay vòng'] },
 };
 OWN.cat = { nudge: ['Nuzzle', 'Dụi đầu'], bark: ['Meow', 'Kêu meo'], dig: ['Knead', 'Nhào bột'] };
+OWN.blackcat = { nudge: ['Swat', 'Vả'], bark: ['Meow', 'Kêu meo'], jump: ['Paws up', 'Giơ hai tay'], dig: ['Loaf', 'Thu mình'] };
 const COAT = { golden: 'Vàng', black: 'Mực', spotted: 'Đốm', goose: 'Ngỗng', parrot: 'Vẹt đỏ', blueparrot: 'Vẹt xanh', blackcat: 'Mèo đen', tabby: 'Mèo mướp', calico: 'Mèo tam thể', siamese: 'Mèo Xiêm', british: 'Mèo Anh lông ngắn', fold: 'Mèo tai cụp', persian: 'Mèo Ba Tư' };
-const isCat = k => DogCursor.coats[k].pet === 'cat';
+const isCat = k => /cat$/.test(DogCursor.coats[k].pet);
 let coat = 'golden';
 try { coat = localStorage.getItem('dog-coat') || coat; } catch {}
 if (!DogCursor.coats[coat]) coat = 'golden';

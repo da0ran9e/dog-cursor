@@ -28,7 +28,7 @@ Di chuột thì cún đi, chạy hoặc phi theo. Lắc chuột vừa thì rũ l
 
 **Ngỗng:** đi lạch bạch, chạy thì dang cánh, bấm phải thì kêu quác, cuộn chuột thì gặm cỏ. **Vẹt (đỏ hoặc xanh):** bạn di chuột chậm thì đi bộ, di nhanh thì bay, bấm phải thì chào, cuộn chuột thì nhảy múa. Lắc chuột thì cả hai xù lông.
 
-**Mèo (sắp ra mắt, đã có ở trang chơi thử):** mèo đen, mướp, tam thể, Xiêm, Anh lông ngắn, tai cụp và Ba Tư. Mã nằm ở `cats.js`, chưa có trong ứng dụng.
+**Mèo (sắp ra mắt, đã có ở trang chơi thử):** mèo đen, mướp, tam thể, Xiêm, Anh lông ngắn, tai cụp và Ba Tư. Mã nằm ở `black-cat.js` và `cats.js`, chưa có trong ứng dụng.
 
 **Nhắc nghỉ:** chọn 30 hoặc 60 phút, thú cưng sẽ nhắc bạn đứng dậy vươn vai. Rời máy 5 phút được tính là đã nghỉ và đồng hồ đếm lại từ đầu. Mục này tắt sẵn.
 
@@ -77,4 +77,4 @@ Chỉ cần file `app/dog-cursor.js`. Trang mẫu: `demo.html`.
 
 ## Nguồn cảm hứng
 
-Ý tưởng đến từ [Cat cursor](https://cat-cursor-xi.vercel.app/) của [@bitan_builds](https://x.com/bitan_builds). Mã, hình và tiếng của cún được viết mới, không chép từ trang đó. Dự án này không liên kết với tác giả Cat cursor.
+Ý tưởng đến từ [Cat cursor](https://cat-cursor-xi.vercel.app/) của [@bitan_builds](https://x.com/bitan_builds). Mã, hình và tiếng của cún được viết mới, không chép từ trang đó. Mèo đen ở trang chơi thử được dựng theo dáng chú mèo của trang đó. Dự án này không liên kết với tác giả Cat cursor.

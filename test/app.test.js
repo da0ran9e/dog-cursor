@@ -98,9 +98,9 @@ test('every pet in the settings can be drawn and has a name in both languages', 
 test('cats load on the demo page and stay out of the app', () => {
   const box = { console }; box.window = box; const vm = require('node:vm'); vm.createContext(box);
   const at = f => path.join(__dirname, '..', f), demo = fs.readFileSync(at('demo.html'), 'utf8');
-  for (const f of ['app/dog-cursor.js', 'cats.js']) vm.runInContext(fs.readFileSync(at(f), 'utf8'), box);
-  const cats = Object.keys(box.DogCursor.coats).filter(k => box.DogCursor.coats[k].pet === 'cat');
+  for (const f of ['app/dog-cursor.js', 'black-cat.js', 'cats.js']) vm.runInContext(fs.readFileSync(at(f), 'utf8'), box);
+  const cats = Object.keys(box.DogCursor.coats).filter(k => box.DogCursor.coats[k].pet?.endsWith('cat'));
   assert.equal(cats.length, 7);
   for (const k of cats) { assert.ok(!settings.CHOICES.coat.includes(k)); assert.match(demo, new RegExp(`\\b${k}: 'Mèo`)); }
-  assert.ok(!fs.existsSync(at('app/cats.js')));
+  assert.ok(!fs.existsSync(at('app/cats.js')) && !fs.existsSync(at('app/black-cat.js')));
 });
