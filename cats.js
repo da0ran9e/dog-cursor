@@ -2,7 +2,8 @@
  * SPDX-License-Identifier: MIT
  */
 DogCursor.addPet('cat', {
-  // eye: the glow at the bottom of the eye. build: extra body width, folded ears, fluff
+  // eye: the glow at the bottom of the eye. build: extra body width, folded ears, fluff, slim (long thin tail, tall ears, no collar)
+  blackcat: { name: 'Black cat', fur: '#1f1b22', light: '#1f1b22', ear: '#1f1b22', eye: '#f2b93b', line: '#5a5261', build: [-0.8, 0, 0, 1], kind: 4 },
   tabby: { name: 'Ginger tabby', fur: '#f7b566', light: '#fff6e6', ear: '#dd7f2c', eye: '#8a5a1c', line: '#6e3413', build: [0, 0, 0, 0], kind: 0 },
   calico: { name: 'Calico', fur: '#fffaf2', light: '#ffffff', ear: '#f4a24e', dark: '#54484a', eye: '#4a7f5c', line: '#5a4038', build: [0, 0, 0, 0], kind: 1 },
   siamese: { name: 'Siamese', fur: '#fbf0df', light: '#fff8ec', ear: '#7a5a4c', eye: '#3f9be6', line: '#4f372d', build: [-0.6, 0, 0, 0], kind: 2 },
@@ -14,7 +15,7 @@ DogCursor.addPet('cat', {
   const shader = `
 uniform vec3 body[2], leg[16], tail[${TAIL}], ear[4], neckC, neckN, tag;
 uniform vec3 cEye, cDark;
-uniform vec4 build; // width, folded ears, fluff
+uniform vec4 build; // width, folded ears, fluff, slim
 
 float dTrunk(vec3 p){
   float w = build.x + build.z;
@@ -30,7 +31,7 @@ float dTailC(vec3 p, out float at){ // short and plump, thickest near the tip
   for (int i = 0; i < ${TAIL - 1}; i++) {
     vec3 a = tail[i], b = tail[i+1], v = b - a;
     float k = clamp(dot(p - a, v) / dot(v, v), 0., 1.), t = (float(i) + k) / ${TAIL - 1}.;
-    float e = length(p - a - v * k) - 3.2 - (2.6 + build.z * 1.8) * smoothstep(0., .8, t);
+    float e = length(p - a - v * k) - 3.2 - (2.6 + build.z * 1.8 - build.w * 3.) * smoothstep(0., .8, t);
     if (e < d) { d = e; at = t; }
   }
   return d;
@@ -50,10 +51,11 @@ float dEarC(vec3 q){ // small, wide-set, with round tips
   return d;
 }
 float dCollarC(vec3 p){
+  if (build.w > .5) return 1e3;
   p -= neckC; float h = dot(p, neckN);
   return length(vec2(length(p - neckN * h) - 9.8 - build.x - build.z, h)) - 1.7;
 }
-float dBell(vec3 p){ return length(p - tag) - 2.7; }
+float dBell(vec3 p){ return build.w > .5 ? 1e3 : length(p - tag) - 2.7; }
 float map(vec3 p){
   float at, d = smin(smin(dTrunk(p), dLegs(p), 2.4), dTailC(p, at), 2.);
   d = min(d, min(dCollarC(p), dBell(p)));
@@ -72,10 +74,10 @@ vec3 catFace(vec3 q, vec3 col, vec3 ink, vec3 lip){
   if (q.z < 2.) return col;
   float s = q.x < 0. ? -1. : 1., aa = px * .9 + .12, x = abs(q.x);
   vec2 b = vec2(x - 16.6, q.y + 7.4);
-  col = mix(col, vec3(1., .62, .52), .62 * smoothstep(1.2, -1.4, oval(b, vec2(5., 3.7))));
+  col = mix(col, vec3(1., .62, .52), (.62 - .34 * build.w) * smoothstep(1.2, -1.4, oval(b, vec2(5., 3.7))));
   float dash = 1e3;
   for (int i = -1; i < 2; i++) { vec2 k = b - vec2(float(i) * 2.5, 0.); dash = min(dash, max(abs(k.x + k.y * .25) - .42, abs(k.y) - 1.25)); }
-  col = mix(col, vec3(.9, .36, .3), .75 * smoothstep(aa, -aa, dash));
+  col = mix(col, vec3(.9, .36, .3), (.75 - .4 * build.w) * smoothstep(aa, -aa, dash));
   col = mix(col, vec3(.93, .5, .48), smoothstep(aa, -aa, oval(q.xy - vec2(0., -4.6), vec2(1.5, .95))));
   if (look.z > .12) {
     float o = oval(q.xy - vec2(0., -8. - look.z * 1.6), vec2(3., .8 + 2.8 * look.z));
@@ -93,8 +95,11 @@ vec3 catFace(vec3 q, vec3 col, vec3 ink, vec3 lip){
     return mix(col, ink, smoothstep(aa, -aa, max(abs(e.y - bow * (e.x * e.x * .13 - 1.2)) - .75, abs(e.x) - 3.8)));
   }
   e = vec2(e.x * s, e.y) - look.xy * .7;
-  float d = oval(e, vec2(4.1, 4.4 * open));
-  col = mix(col, mix(ink, cEye, smoothstep(.2, -4.2, e.y) * smoothstep(-.3, -1.1, d)), smoothstep(aa, -aa, d));
+  float d = oval(e, vec2(4.1, 4.4 * open) + .4 * build.w);
+  if (build.w > .5) { // golden eyes with wide pupils
+    col = mix(col, mix(cEye, cEye * vec3(1., .82, .5), smoothstep(-1., 4., e.y)), smoothstep(aa, -aa, d));
+    col = mix(col, vec3(.07, .05, .08), smoothstep(aa, -aa, oval(e - look.xy * .5, vec2(2.7, 3.2 * open))));
+  } else col = mix(col, mix(ink, cEye, smoothstep(.2, -4.2, e.y) * smoothstep(-.3, -1.1, d)), smoothstep(aa, -aa, d));
   col = mix(col, vec3(1.), smoothstep(aa, -aa, length(e - vec2(-1.2, 1.9 * open)) - 1.3 * open));
   return mix(col, vec3(1.), .8 * smoothstep(aa, -aa, length(e - vec2(1.5, .3)) - .55));
 }
@@ -124,6 +129,7 @@ vec3 paint(vec3 p){
       vec3 a = ear[i*2], b = ear[i*2+1]; vec2 u = normalize(b.xy - a.xy), k = q.xy - mix(a.xy, b.xy, .52); k = vec2(dot(k, vec2(u.y, -u.x)), dot(k, u));
       col = mix(col, vec3(1., .74, .64), smoothstep(.5, -.5, oval(k, vec2(4.3 - k.y * .28, 5.2))) * step(a.z - .5, q.z));
     } else if (de < ds - .4) col = mix(col, cEar, .4); // folded ears
+    if (kind > 3.5) return catFace(q, col, cEye, vec3(.86, .56, .56));
     return catFace(q, col, ink, siam ? ink : mix(ink, vec3(.72, .25, .22), .6));
   }
   if (dl < db) {
@@ -220,12 +226,14 @@ vec3 paint(vec3 p){
       nudge: (t, { chirp }) => chirp(t + 0.04, [[0, 480], [0.07, 640], [0.16, 700]], 'triangle', 0.2),
     },
     shape(v3, sk, p, yaw, coat, v4) {
-      const own = { ear: 1, neckC: 1, neckN: 1, tag: 1 };
+      const own = { tail: 1, ear: 1, neckC: 1, neckN: 1, tag: 1 };
       dog.shape((n, a) => { if (!own[n]) v3(n, a); }, sk, p, yaw);
       const n = unit(sub(sk.head, sk.chest)), fwd = rotor(yaw, p.rootPitch, p.rootRoll)(V(0, 0, 1)), c = add(sk.chest, n, 5.5);
       const out = unit(add(fwd, n, -(fwd[0] * n[0] + fwd[1] * n[1] + fwd[2] * n[2])));
       v3('neckC', c); v3('neckN', n); v3('tag', add(add(c, out, 11 + coat.build[0] + coat.build[2]), n, -2.5));
-      v3('ear', (coat.build[1] ? sk.folded : sk.ears).flat(2));
+      const slim = coat.build[3], t = sk.tail;
+      v3('tail', t.map(q => lerp3(t[0], q, 1 + 0.45 * slim)).flat());
+      v3('ear', (coat.build[1] ? sk.folded : sk.ears.map(([a, b]) => [a, lerp3(a, b, 1 + 0.28 * slim)])).flat(2));
       v3('cEye', rgb(coat.eye)); v3('cDark', rgb(coat.dark || coat.ear)); v4('build', coat.build);
     },
   });
