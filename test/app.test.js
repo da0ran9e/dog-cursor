@@ -100,7 +100,7 @@ test('cats load on the demo page and stay out of the app', () => {
   const at = f => path.join(__dirname, '..', f), demo = fs.readFileSync(at('demo.html'), 'utf8');
   for (const f of ['app/dog-cursor.js', 'cats.js']) vm.runInContext(fs.readFileSync(at(f), 'utf8'), box);
   const cats = Object.keys(box.DogCursor.coats).filter(k => box.DogCursor.coats[k].pet === 'cat');
-  assert.equal(cats.length, 6);
+  assert.equal(cats.length, 7);
   for (const k of cats) { assert.ok(!settings.CHOICES.coat.includes(k)); assert.match(demo, new RegExp(`\\b${k}: 'Mèo`)); }
   assert.ok(!fs.existsSync(at('app/cats.js')));
 });
