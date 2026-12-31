@@ -30,7 +30,13 @@ h1{margin:0;margin-right:auto;font-weight:800;font-size:34px;line-height:1.05;po
 .set button:hover,.set a:hover{background:rgba(255,246,226,.7)}
 .set button[aria-pressed=true]{background:var(--cream)}
 #coats button{display:flex;align-items:center;gap:4px;padding:0 14px 0 4px}
-#coats canvas{width:40px;height:40px}
+#coats canvas{width:40px;height:40px;flex:none}
+#coats button{padding:0 2px}
+#coats button[aria-pressed=true]{padding-right:14px}
+#coats button:not([aria-pressed=true]) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#coats .cats{margin-left:12px}
+#webonly{position:fixed;z-index:1;top:72px;right:28px;margin:0;max-width:calc(100vw - 28px);padding:4px 14px;border-radius:16px;background:#fff6e2d9;font-size:15px}
+@media(max-width:1000px){#webonly{top:auto;bottom:calc(var(--bar,150px) + 12px);right:auto;left:14px}}
 #moves{position:fixed;z-index:1;left:0;right:0;bottom:0;background:var(--deep);color:var(--cream);display:flex;justify-content:center;gap:2px;padding:8px 16px 12px;overflow-x:auto;scrollbar-width:none}
 #moves button{flex:1 0 100px;max-width:124px;border-radius:16px;padding:4px 4px 8px;text-align:center;line-height:1.15}
 #moves button:hover{background:#31573a}
@@ -65,8 +71,9 @@ h1{margin:0;margin-right:auto;font-weight:800;font-size:34px;line-height:1.05;po
 <svg id="bowl" viewBox="0 0 132 84" aria-hidden="true"><ellipse cx="66" cy="70" rx="64" ry="13" fill="#23402a" opacity=".22"/><g class="rim"><path d="M14 34h104l12 32q-64 20-128 0z" fill="#d8573f"/><path d="M96 34h22l12 32q-18 6-34 8z" fill="#b8432f"/><ellipse cx="66" cy="34" rx="53" ry="15" fill="#e8705a"/><ellipse cx="66" cy="35" rx="45" ry="11" fill="#7d2c20"/><path d="M52 61a5 5 0 0 1-3-8 5 5 0 0 1 8-1h18a5 5 0 0 1 8 1 5 5 0 0 1-3 8 5 5 0 0 1-6-1H58a5 5 0 0 1-6 1z" fill="#fff6e2"/></g></svg>
 <svg id="lip" viewBox="0 0 132 84" aria-hidden="true"><path d="M14 36q52 26 104 0l12 30q-64 20-128 0z" fill="#d8573f"/><path d="M96 45q14-3 22-9l12 30q-18 6-34 8z" fill="#b8432f"/><path d="M52 63a5 5 0 0 1-3-8 5 5 0 0 1 8-1h18a5 5 0 0 1 8 1 5 5 0 0 1-3 8 5 5 0 0 1-6-1H58a5 5 0 0 1-6 1z" fill="#fff6e2"/></svg>
 <div id="ask" role="status"><p></p><div><button id="later"></button><a id="kofi" target="_blank" rel="noopener"></a></div></div>
+<p id="webonly" hidden data-vi="Mèo chỉ có ở trang này. Ứng dụng có cún, ngỗng và vẹt.">Cats live on this page only. The app has dogs, a goose and parrots.</p>
 <p id="nogl" hidden>WebGL is off in this browser, so the dog cannot be drawn.</p>
-<script src="site.js"></script><script src="app/dog-cursor.js"></script>
+<script src="site.js"></script><script src="app/dog-cursor.js"></script><script src="cats.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -103,21 +110,25 @@ const OWN = { // moves that go by another name for the birds
   goose: { nudge: ['Peck', 'Mổ'], bark: ['Honk', 'Kêu quác'], jump: ['Flutter', 'Vỗ cánh'], dig: ['Graze', 'Gặm cỏ'], shake: ['Ruffle', 'Xù lông'], chase: ['Spin', 'Xoay vòng'] },
   parrot: { nudge: ['Peck', 'Mổ'], bark: ['Talk', 'Nói'], jump: ['Flutter', 'Vỗ cánh'], dig: ['Dance', 'Nhảy múa'], shake: ['Ruffle', 'Xù lông'], chase: ['Spin', 'Xoay vòng'] },
 };
-const COAT = { golden: 'Vàng', black: 'Mực', spotted: 'Đốm', goose: 'Ngỗng', parrot: 'Vẹt đỏ', blueparrot: 'Vẹt xanh' };
+OWN.cat = { nudge: ['Nuzzle', 'Dụi đầu'], bark: ['Meow', 'Kêu meo'], dig: ['Knead', 'Nhào bột'] };
+const COAT = { golden: 'Vàng', black: 'Mực', spotted: 'Đốm', goose: 'Ngỗng', parrot: 'Vẹt đỏ', blueparrot: 'Vẹt xanh', tabby: 'Mèo mướp', calico: 'Mèo tam thể', siamese: 'Mèo Xiêm', british: 'Mèo Anh lông ngắn', fold: 'Mèo tai cụp', persian: 'Mèo Ba Tư' };
+const isCat = k => DogCursor.coats[k].pet === 'cat';
 let coat = 'golden';
 try { coat = localStorage.getItem('dog-coat') || coat; } catch {}
 if (!DogCursor.coats[coat]) coat = 'golden';
 
-$('coats').innerHTML = Object.keys(DogCursor.coats).map(k => `<button data-k="${k}"><canvas width="80" height="80"></canvas><span data-vi="${COAT[k]}">${DogCursor.coats[k].name}</span></button>`).join('');
+$('coats').innerHTML = Object.keys(DogCursor.coats).map((k, i, all) => `<button data-k="${k}"${isCat(k) && !isCat(all[i - 1]) ? ' class="cats"' : ''}><canvas width="80" height="80"></canvas><span data-vi="${COAT[k]}">${DogCursor.coats[k].name}</span></button>`).join('');
 moves.innerHTML = LIST.map(([en, vi, m]) => `<button data-m="${m}"><canvas width="160" height="160"></canvas><b data-vi="${vi[0]}">${en[0]}</b><span data-vi="${vi[1]}">${en[1]}</span></button>`).join('');
 const dog = DogCursor.start({ coat, toys: true, bottom: bar(), top: 70 });
 $('nogl').hidden = !!dog;
+document.documentElement.style.setProperty('--bar', bar() + 'px');
 
 function dress() {
   const own = OWN[DogCursor.coats[coat].pet] || {};
   LIST.forEach(([en, vi, move], i) => { const b = moves.children[i].querySelector('b'); [b.dataset.en, b.dataset.vi] = own[move] || [en[0], vi[0]]; b.textContent = b.dataset[site.lang]; });
   LIST.forEach(([, , move, o], i) => DogCursor.portrait(moves.children[i].firstChild, { zoom: .86, move, coat, ...o }));
   for (const b of $('coats').children) b.setAttribute('aria-pressed', b.dataset.k === coat);
+  $('webonly').hidden = !isCat(coat);
 }
 for (const b of $('coats').children) DogCursor.portrait(b.firstChild, { coat: b.dataset.k, zoom: .95, yaw: .5, t: .3 });
 dress();

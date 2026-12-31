@@ -25,7 +25,7 @@ const site = (() => {
       for (const a of links) if (file[a.dataset.get]) { a.href = file[a.dataset.get]; a.dataset.direct = ''; }
     } catch {}
   }
-  const VOICE = { goose: ['HONK!', 'QUÁC!'], parrot: ['HELLO!', 'CHÀO!'] };
+  const VOICE = { goose: ['HONK!', 'QUÁC!'], parrot: ['HELLO!', 'CHÀO!'], cat: ['MEOW!', 'MEO!'] };
   const voice = coat => ((VOICE[(DogCursor.coats[coat] || {}).pet] || ['WOOF!', 'GÂU!'])[lang === 'vi' ? 1 : 0]); // what the chosen pet says
   return { voice, show, downloads, store, on: f => after.push(f), get lang() { return lang; }, KOFI: 'https://ko-fi.com/0ran9e' };
 })();
